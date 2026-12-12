@@ -16,9 +16,13 @@ Deno.serve(async (req) => {
     if (!session_id) return json({ error: "session_id required" }, 400);
     const session = await stripe.checkout.sessions.retrieve(session_id);
     if (session.metadata?.business_id !== user.id) return json({ error: "Not your checkout session." }, 403);
-    if (session.payment_status !== "paid" || session.mode !== "payment" || session.currency !== "usd" || session.amount_total !== 625)
+    if (session.payment_status !== "paid" || session.mode !== "payment" || session.amount_total !== 625)
       return json({ ok: false, payment_status: session.payment_status });
     const shiftId = session.metadata.shift_id;
+    const { data: shift, error: shiftError } = await admin.from("cistyr_shifts")
+      .select("currency").eq("id", shiftId).eq("business_id", user.id).single();
+    if (shiftError) throw shiftError;
+    if (session.currency !== shift.currency) return json({ error: "Currency mismatch." }, 409);
     if (session.metadata.purpose === "worker_selection") {
       const { data: ok, error } = await admin.rpc("cistyr_finish_worker_selection", {
         p_shift_id: shiftId, p_business_id: user.id, p_worker_id: session.metadata.worker_id, p_session_id: session.id,

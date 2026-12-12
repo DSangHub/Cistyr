@@ -30,6 +30,9 @@ Deno.serve(async (req) => {
       if (error) throw error;
       return json({ released: true });
     }
+    const { data: shift, error: shiftError } = await admin.from("cistyr_shifts")
+      .select("currency").eq("id", shift_id).eq("business_id", user.id).single();
+    if (shiftError || !["usd", "cad"].includes(shift?.currency)) return json({ error: "Cannot price this shift." }, 409);
     const { error: reserveError } = await admin.rpc("cistyr_reserve_worker", { p_shift_id: shift_id, p_business_id: user.id, p_worker_id: worker_id });
     if (reserveError) return json({ error: reserveError.message }, 409);
     const { data: selection, error: readError } = await admin.from("cistyr_shift_selections")
@@ -38,7 +41,7 @@ Deno.serve(async (req) => {
     if (selection.stripe_session_id) {
       const prior = await stripe.checkout.sessions.retrieve(selection.stripe_session_id);
       if (prior.payment_status === "paid") return json({ error: "Payment already received. Refresh your shifts." }, 409);
-      if (prior.status === "open" && prior.url) return json({ url: prior.url });
+      if (prior.currency === shift.currency && prior.amount_total === 625 && prior.status === "open" && prior.url) return json({ url: prior.url });
       return json({ error: "The previous checkout expired. Contact support to release this selection." }, 409);
     }
     const site = Deno.env.get("PUBLIC_SITE_URL") || "https://cistyr.com";
@@ -47,7 +50,7 @@ Deno.serve(async (req) => {
       client_reference_id: user.id,
       success_url: site + "/?cistyr_selection_paid={CHECKOUT_SESSION_ID}",
       cancel_url: site + "/?cistyr_selection_canceled=" + encodeURIComponent(shift_id),
-      line_items: [{ quantity: 1, price_data: { currency: "usd", unit_amount: 625, product_data: { name: "CISTYR worker selection" } } }],
+      line_items: [{ quantity: 1, price_data: { currency: shift.currency, unit_amount: 625, product_data: { name: "CISTYR worker selection" } } }],
       metadata: { purpose: "worker_selection", shift_id, worker_id, business_id: user.id },
     });
     const { data: saved, error: saveError } = await admin.from("cistyr_shift_selections").update({ stripe_session_id: session.id })

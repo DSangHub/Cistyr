@@ -5,9 +5,13 @@ const admin = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUP
 
 async function confirmSession(id: string) {
   const session = await stripe.checkout.sessions.retrieve(id);
-  if (session.payment_status !== "paid" || session.mode !== "payment" || session.currency !== "usd" || session.amount_total !== 625) return;
+  if (session.payment_status !== "paid" || session.mode !== "payment" || session.amount_total !== 625) return;
   const shiftId = session.metadata?.shift_id, businessId = session.metadata?.business_id;
   if (!shiftId || !businessId) return;
+  const { data: shift, error: shiftError } = await admin.from("cistyr_shifts")
+    .select("currency").eq("id", shiftId).eq("business_id", businessId).single();
+  if (shiftError) throw shiftError;
+  if (session.currency !== shift.currency) throw new Error("Currency mismatch");
   if (session.metadata?.purpose === "worker_selection") {
     const workerId = session.metadata.worker_id;
     if (!workerId) return;

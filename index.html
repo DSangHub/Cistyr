@@ -165,8 +165,16 @@
         <a href="#available-for-work" class="font-bold text-emerald-800">Available for Work <span aria-hidden="true">→</span></a>
     </div>
     <section id="available-for-work" class="max-w-screen-xl mx-auto px-6 py-10 scroll-mt-24" aria-labelledby="available-heading">
+        <div class="flex flex-wrap items-center justify-between gap-3">
         <h2 id="available-heading" class="text-3xl font-bold text-slate-900">Available for Work</h2>
-        <p class="mt-2 text-slate-600">Workers: add your name and ZIP code. Businesses: find and select workers near you.</p>
+        <label class="flex flex-wrap items-center gap-2 text-sm font-semibold mb-2">Country
+            <select class="market max-w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-800" onchange="setMarket(this.value)">
+                <option value="US">United States · USD · mi</option>
+                <option value="CA">Canada · CAD · km</option>
+            </select>
+        </label>
+        </div>
+        <p class="mt-2 text-slate-600">Workers: add your name and ZIP or postal code. Businesses: find and select workers near you.</p>
         <div id="availability-content" class="mt-5"></div>
     </section>
 
@@ -203,7 +211,7 @@
                     </div>
                     <p class="mt-6 text-slate-500 text-sm flex items-center gap-x-2">
                         <i class="fa-solid fa-map-marker-alt"></i> 
-                        <span>Sacramento Metro • Bay Area • Los Angeles • Orange County</span>
+                        <span>United States • Canada</span>
                     </p>
                 </div>
 
@@ -280,7 +288,7 @@
                     </div>
                     <div class="flex gap-4">
                         <div class="font-mono w-6 h-6 flex-shrink-0 bg-red-600 text-white rounded-full flex items-center justify-center text-xs font-bold">3</div>
-                        <div><span class="font-semibold">Choose your worker</span><br><span class="text-slate-500 text-xs">Review up to three applicants and choose one for $6.25.</span></div>
+                        <div><span class="font-semibold">Choose your worker</span><br><span class="text-slate-500 text-xs">Review up to three applicants and choose one for US$6.25 or CA$6.25.</span></div>
                     </div>
                     <div class="flex gap-4">
                         <div class="font-mono w-6 h-6 flex-shrink-0 bg-red-600 text-white rounded-full flex items-center justify-center text-xs font-bold">4</div>
@@ -291,7 +299,7 @@
         </div>
         
         <div class="text-center mt-8">
-            <p class="text-xs text-slate-500 max-w-md mx-auto">CISTYR is a direct matching platform. Businesses and workers handle all payments, scheduling, and compliance directly. Always verify qualifications and follow CA labor laws.</p>
+            <p class="text-xs text-slate-500 max-w-md mx-auto">CISTYR is a direct matching platform. Businesses and workers handle all payments, scheduling, and compliance directly. Always verify qualifications and follow local labor laws.</p>
         </div>
     </div>
 
@@ -385,7 +393,7 @@
                         <!-- Shift cards injected by JS -->
                     </div>
                     
-                    <p class="text-center text-xs text-slate-400 mt-4">Shifts shown are same-day or next-day only • Sacramento &amp; surrounding areas</p>
+                    <p class="text-center text-xs text-slate-400 mt-4">Shifts shown are same-day or next-day only</p>
                 </div>
             </div>
             <section aria-labelledby="job-help-title" class="mt-8 bg-white rounded-3xl border border-emerald-100 p-6 shadow-sm max-w-4xl mx-auto">
@@ -477,14 +485,20 @@
                             <div>
                                 <label class="text-xs font-semibold text-slate-500 tracking-wider block mb-1.5">PAY RATE</label>
                                 <div class="relative">
-                                    <input type="number" id="post-pay" value="21" step="0.5" required 
+                                    <input type="number" id="post-pay" value="21" step="0.01" required
                                            class="w-full border border-slate-300 focus:border-red-400 rounded-2xl px-4 py-3 text-sm pr-12">
-                                    <div class="absolute right-4 top-3.5 text-slate-400 text-sm font-medium">$/hr</div>
+                                    <div class="absolute right-4 top-3.5 text-slate-400 text-sm font-medium" data-rate>USD/hr</div>
                                 </div>
                             </div>
                             
                             <div>
                                 <label class="text-xs font-semibold text-slate-500 tracking-wider block mb-1.5">LOCATION (or use profile)</label>
+                                <label class="flex flex-wrap items-center gap-2 text-sm font-semibold mb-2">Country
+            <select class="market max-w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-800" onchange="setMarket(this.value)">
+                <option value="US">United States · USD · mi</option>
+                <option value="CA">Canada · CAD · km</option>
+            </select>
+        </label>
                                 <input type="text" id="post-location" placeholder="Downtown Sacramento, CA" 
                                        class="w-full border border-slate-300 focus:border-red-400 rounded-2xl px-4 py-3 text-sm">
                                 <button type="button" onclick="capturePostLocation()"
@@ -509,7 +523,7 @@
                         
                         <div id="post-price-note" class="text-center mt-4">
                             <p class="text-xl md:text-2xl font-extrabold text-emerald-700">Posting is FREE</p>
-                            <p class="text-sm text-slate-600 mt-1">Review up to 3 interested workers, then pay $6.25 to choose one.</p>
+                            <p class="text-sm text-slate-600 mt-1">Review up to 3 interested workers, then pay <strong data-fee>US$6.25</strong> to choose one.</p>
                         </div>
                     </form>
                 </div>
@@ -628,7 +642,7 @@
                 <div>
                     <label class="text-xs font-bold tracking-wider text-slate-500">QUICK AVAILABILITY NOTE</label>
                     <input id="worker-availability" type="text" class="mt-1 w-full border border-slate-300 rounded-2xl px-4 py-3 text-sm" 
-                           placeholder="Usually available same-day after 11am in Sacramento area">
+                           placeholder="Usually available same-day after 11am">
                 </div>
             </div>
             
@@ -677,7 +691,7 @@
                 
                 <div>
                     <label class="text-xs font-bold tracking-wider text-slate-500">FULL ADDRESS</label>
-                    <input id="business-address" type="text" class="mt-1 w-full border border-slate-300 rounded-2xl px-4 py-3 text-sm" placeholder="1245 Broadway, Sacramento, CA 95818">
+                    <input id="business-address" type="text" class="mt-1 w-full border border-slate-300 rounded-2xl px-4 py-3 text-sm" placeholder="Street, city, state or province 95818">
                 </div>
             </div>
             
@@ -782,7 +796,7 @@
             </div>
             <div>
                 <h2 class="font-bold text-slate-800 mb-2">About</h2>
-                <p>CA-focused • Built for compliance &amp; speed</p>
+                <p>Local shifts in the United States and Canada</p>
                 <button onclick="resetDemoData()" class="mt-3 text-emerald-700 hover:underline">Sign out</button>
             </div>
             <div id="contact-us">
@@ -931,7 +945,9 @@
                 businessName: (r.business && r.business.business_name) || 'A business',
                 location: r.location || '',
                 time: r.time_label || '',
-                pay: fmtPay(r.pay_rate),
+                country: r.country_code || 'US',
+                fee: (r.country_code || 'US') + '$6.25',
+                pay: (r.country_code || 'US') + fmtPay(r.pay_rate),
                 description: r.notes || '',
                 status: r.status,
                 rescuer: (r.rescuer && r.rescuer.display_name) || null,
@@ -979,14 +995,57 @@
         let availabilityViewVersion = 0;
         const availabilityInputClass = 'w-full border border-slate-300 rounded-xl px-4 py-3 bg-white';
         const availabilityButtonClass = 'px-5 py-3 rounded-xl bg-emerald-700 text-white font-semibold disabled:opacity-50';
+        let market = /-CA$/i.test(navigator.language) ? 'CA' : 'US';
+        try { const saved = localStorage.getItem('cistyr_country'); if (['CA','US'].includes(saved)) market = saved; } catch {}
+        const unitScale = () => market === 'CA' ? 1.609344 : 1;
+        const unit = () => market === 'CA' ? 'km' : 'mi';
+        function updateMarketLabels() {
+            document.querySelectorAll('.market').forEach(el => el.value = market);
+            document.querySelector('[data-fee]').textContent = market + '$6.25';
+            document.querySelector('[data-rate]').textContent = market === 'CA' ? 'CAD/hr' : 'USD/hr';
+            document.getElementById('post-location').placeholder = market === 'CA' ? 'Toronto, ON' : 'Sacramento, CA';
+            document.querySelectorAll('#distance-filter option, #available-radius option').forEach(el => {
+                if (!Number(el.value)) return;
+                const prefix = el.closest('#distance-filter') ? (currentLang === 'es' ? 'A menos de ' : 'Within ') : '';
+                el.textContent = prefix + el.value + ' ' + unit();
+            });
+        }
+        function setMarket(country) {
+            if (country === market) return;
+            market = country;
+            try { localStorage.setItem('cistyr_country', country); } catch {}
+            if (myRole === 'business') availabilityViewVersion++;
+            availableOrigin = null;
+            availableRows = [];
+            document.getElementById('available-results')?.replaceChildren();
+            const search = document.getElementById('available-search-zip');
+            if (search && search.value && (/^[a-z]/i.test(search.value.trim()) !== (country === 'CA'))) {
+                search.value = '';
+                document.getElementById('availability-status').textContent = 'Enter a ZIP or postal code or use your location.';
+            }
+            postLat = postLng = null;
+            document.getElementById('post-loc-status').textContent = '';
+            updateMarketLabels();
+            filterShifts();
+        }
+        function detectMarket(value) {
+            if (/^[a-z]/i.test(value.trim())) setMarket('CA');
+            else if (/^[0-9]/.test(value.trim())) setMarket('US');
+        }
         async function zipLocation(zip) {
-            if (!/^\d{5}$/.test(zip)) throw new Error('Enter a valid 5-digit US ZIP code.');
-            const response = await fetch('https://api.zippopotam.us/us/' + zip, {signal: AbortSignal.timeout(10000)});
-            if (!response.ok) throw new Error('ZIP code could not be found. Check it and try again.');
+            const compact = zip.trim().toUpperCase().replace(/^(.{3}) (.{3})$/, '$1$2');
+            const canadian = /^[ABCEGHJ-NPRSTVXY][0-9][ABCEGHJ-NPRSTVWXYZ][0-9][ABCEGHJ-NPRSTVWXYZ][0-9]$/.test(compact);
+            if (!canadian && !/^[0-9]{5}$/.test(compact)) throw new Error('Enter a US ZIP (93721) or Canadian postal code (M5V 3A8).');
+            const country = canadian ? 'CA' : 'US';
+            const code = canadian ? compact.slice(0,3) + ' ' + compact.slice(3) : compact;
+            // Canadian lookups use the forward sortation area only.
+            const path = canadian ? 'ca/' + compact.slice(0,3) : 'us/' + code;
+            const response = await fetch('https://api.zippopotam.us/' + path, {signal: AbortSignal.timeout(10000)});
+            if (!response.ok) throw new Error('ZIP or postal code could not be found. Check it and try again.');
             const place = (await response.json()).places?.[0];
             const lat = Number(place?.latitude), lng = Number(place?.longitude);
-            if (!place || !Number.isFinite(lat) || !Number.isFinite(lng)) throw new Error('Could not locate that ZIP code.');
-            return {lat, lng};
+            if (!place || !Number.isFinite(lat) || !Number.isFinite(lng)) throw new Error('Could not locate that ZIP or postal code.');
+            return {lat, lng, code, country};
         }
         async function renderAvailability() {
             const version = ++availabilityViewVersion;
@@ -1004,22 +1063,23 @@
                 if (error) { content.innerHTML = '<p role="alert">Could not load availability. Please refresh and try again.</p>'; return; }
                 content.innerHTML = `<form onsubmit="saveAvailability(event)" class="max-w-2xl rounded-2xl border border-slate-200 bg-slate-50 p-5 space-y-4">
                     <div class="grid sm:grid-cols-2 gap-4"><label class="block font-semibold">Name<input id="available-name" autocomplete="name" maxlength="100" required value="${escapeHTML(data?.display_name || workerProfile.name || '')}" class="${availabilityInputClass}"></label>
-                    <label class="block font-semibold">ZIP code<input id="available-zip" autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" required value="${escapeHTML(data?.zip_code || '')}" class="${availabilityInputClass}"></label></div>
+                    <label class="block font-semibold">ZIP or postal code<input id="available-zip" autocomplete="postal-code" autocapitalize="characters" maxlength="7" oninput="detectMarket(this.value)" required value="${escapeHTML(data?.zip_code || '')}" class="${availabilityInputClass}"></label></div>
                     <label class="flex items-center gap-3"><input id="available-check" type="checkbox" class="accent-emerald-700 w-5 h-5" ${data?.is_available ? 'checked' : ''}>I am available for work</label>
                     <p class="text-sm text-slate-600">When available, your name and ZIP area appear to signed-in businesses. Uncheck this box and save to leave the directory. Your phone, email, and exact location are not shown here.</p>
                     <button type="submit" class="${availabilityButtonClass}">Save availability</button><p id="availability-status" role="status" aria-live="polite"></p></form>`;
             } else if (myRole === 'business') {
                 content.innerHTML = `<div class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
                     <form onsubmit="searchAvailableWorkers(event)" class="flex flex-wrap items-end gap-3">
-                    <label class="font-semibold">Business ZIP code<input id="available-search-zip" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" maxlength="5" class="${availabilityInputClass}" placeholder="e.g. 93721"></label>
+                    <label class="font-semibold">Business ZIP or postal code<input id="available-search-zip" autocapitalize="characters" autocomplete="postal-code" maxlength="7" oninput="detectMarket(this.value)" class="${availabilityInputClass}" placeholder="93721 or M5V 3A8"></label>
                     <label class="font-semibold">Within<select id="available-radius" class="${availabilityInputClass}"><option value="5">5 miles</option><option value="10">10 miles</option><option value="25" selected>25 miles</option><option value="50">50 miles</option><option value="100">100 miles</option></select></label>
                     <button type="submit" class="${availabilityButtonClass}">Find workers</button><button type="button" onclick="locateAvailableWorkers(this)" class="px-5 py-3 rounded-xl border border-emerald-700 text-emerald-800 font-semibold">Use my location</button></form>
                     <label class="flex items-center gap-2 mt-4"><input id="available-selected-only" type="checkbox" onchange="renderAvailableResults()">Show selected workers only</label>
-                    <p class="mt-3 text-sm text-slate-600">Distances are approximate, based on workers’ ZIP areas. Select workers to save a shortlist; this does not book a shift. Use your shift’s applicant list to hire.</p>
-                    <p id="availability-status" class="mt-3" role="status" aria-live="polite">Enter your ZIP code or use your location to find nearby workers.</p>
+                    <p class="mt-3 text-sm text-slate-600">Distances are approximate, based on workers’ postal areas. Select workers to save a shortlist; this does not book a shift. Use your shift’s applicant list to hire.</p>
+                    <p id="availability-status" class="mt-3" role="status" aria-live="polite">Enter your ZIP or postal code or use your location to find nearby workers.</p>
                     <div id="available-results" class="mt-4 grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div></div>`;
                 availableOrigin = null;
             }
+            updateMarketLabels();
             if (currentLang === 'es') translateTree(content);
         }
         async function saveAvailability(event) {
@@ -1038,10 +1098,11 @@
                     if (error) throw error;
                 } else {
                     const location = await zipLocation(zip);
-                    const {error} = await sb.from('cistyr_worker_availability').upsert({worker_id: currentUser.id, display_name:name, zip_code:zip, latitude:location.lat, longitude:location.lng, is_available:true}, {onConflict:'worker_id'});
+                    setMarket(location.country);
+                    const {error} = await sb.from('cistyr_worker_availability').upsert({worker_id: currentUser.id, display_name:name, zip_code:location.code, latitude:location.lat, longitude:location.lng, is_available:true}, {onConflict:'worker_id'});
                     if (error) throw error;
                 }
-                status.textContent = isAvailable ? 'Saved. Businesses can now find you in your ZIP area.' : 'Saved. You are no longer listed as available.';
+                status.textContent = isAvailable ? 'Saved. Businesses can now find you in your postal area.' : 'Saved. You are no longer listed as available.';
             } catch (error) { status.textContent = 'Could not save availability: ' + error.message; }
             finally { button.disabled = false; }
         }
@@ -1051,33 +1112,33 @@
             button.disabled = true; status.textContent = 'Finding workers…';
             try {
                 const zip = document.getElementById('available-search-zip').value.trim();
-                if (zip) availableOrigin = await zipLocation(zip);
-                else if (!availableOrigin) throw new Error('Enter a ZIP code or use your location.');
+                if (zip) { const origin = await zipLocation(zip); setMarket(origin.country); availableOrigin = origin; }
+                else if (!availableOrigin) throw new Error('Enter a ZIP or postal code or use your location.');
                 await loadAvailableWorkers();
             } catch(error) { status.textContent = error.message; }
             finally { button.disabled = false; }
         }
         async function locateAvailableWorkers(button) {
             const status = document.getElementById('availability-status');
-            if (!navigator.geolocation) { status.textContent = 'Location is unavailable. Enter your ZIP code instead.'; return; }
+            if (!navigator.geolocation) { status.textContent = 'Location is unavailable. Enter your ZIP or postal code instead.'; return; }
             button.disabled = true; status.textContent = 'Finding your location…';
             try {
                 const position = await new Promise((resolve,reject) => navigator.geolocation.getCurrentPosition(resolve,reject,{timeout:10000,maximumAge:300000}));
                 availableOrigin = {lat:position.coords.latitude,lng:position.coords.longitude};
                 document.getElementById('available-search-zip').value = '';
                 await loadAvailableWorkers();
-            } catch(error) { status.textContent = 'Could not use your location. Enter your ZIP code instead.'; }
+            } catch(error) { status.textContent = 'Could not use your location. Enter your ZIP or postal code instead.'; }
             finally { button.disabled = false; }
         }
         async function loadAvailableWorkers() {
             if (!currentUser || myRole !== 'business' || !availableOrigin) return;
-            const version = availabilityViewVersion;
-            const radius = Number(document.getElementById('available-radius').value);
+            const version = ++availabilityViewVersion;
+            const radius = Number(document.getElementById('available-radius').value) / unitScale();
             const {lat,lng} = availableOrigin;
             const latDelta = radius/69 + 0.02;
             const lngDelta = radius/(69*Math.max(0.01,Math.cos(lat*Math.PI/180))) + 0.02;
             const [{data,error},{data:saved,error:saveError}] = await Promise.all([
-                sb.from('cistyr_worker_availability').select('*').eq('is_available',true).gte('latitude',lat-latDelta).lte('latitude',lat+latDelta).gte('longitude',lng-lngDelta).lte('longitude',lng+lngDelta).limit(1000),
+                sb.from('cistyr_worker_availability').select('*').eq('is_available',true).like('zip_code',market === 'CA' ? '_______' : '_____').gte('latitude',lat-latDelta).lte('latitude',lat+latDelta).gte('longitude',lng-lngDelta).lte('longitude',lng+lngDelta).limit(1000),
                 sb.from('cistyr_worker_shortlist').select('worker_id').eq('business_id',currentUser.id)
             ]);
             if (version !== availabilityViewVersion) return;
@@ -1096,7 +1157,7 @@
             rows.forEach(row=>{
                 const card = document.createElement('div'); card.className = 'bg-white rounded-xl border border-slate-200 p-4';
                 const name = document.createElement('h3'); name.className = 'font-bold text-lg'; name.textContent = row.display_name;
-                const detail = document.createElement('p'); detail.className = 'text-slate-600 text-sm my-2'; detail.textContent = `ZIP ${row.zip_code} · About ${row.distance.toFixed(1)} miles away`;
+                const detail = document.createElement('p'); detail.className = 'text-slate-600 text-sm my-2'; detail.textContent = `${row.zip_code.slice(0,market === 'CA' ? 3 : 5)} · About ${(row.distance*unitScale()).toFixed(1)} ${unit()} away`;
                 const label = document.createElement('label'); label.className = 'flex gap-2 items-center font-semibold text-emerald-800';
                 const check = document.createElement('input'); check.type = 'checkbox'; check.checked = selectedWorkerIds.has(row.worker_id);
                 check.onchange = ()=>toggleAvailableSelection(row.worker_id,check);
@@ -1119,8 +1180,8 @@
         const I18N_ES = {
             // available workers
             "Available for Work":"Disponible para trabajar",
-            "Workers: add your name and ZIP code. Businesses: find and select workers near you.":"Trabajadores: agreguen su nombre y código postal. Negocios: busquen y seleccionen trabajadores cercanos.",
-            "Name":"Nombre", "ZIP code":"Código postal", "Business ZIP code":"Código postal del negocio",
+            "Workers: add your name and ZIP or postal code. Businesses: find and select workers near you.":"Trabajadores: agreguen su nombre y código postal. Negocios: busquen y seleccionen trabajadores cercanos.",
+            "Name":"Nombre", "ZIP code":"Código postal", "Business ZIP or postal code":"Código postal del negocio",
             "I am available for work":"Estoy disponible para trabajar", "Save availability":"Guardar disponibilidad",
             "Find workers":"Buscar trabajadores", "Use my location":"Usar mi ubicación", "Within":"Dentro de",
             "Show selected workers only":"Mostrar solo trabajadores seleccionados",
@@ -1151,10 +1212,10 @@
             "Post a \"Called in Sick\" shift":"Publica un turno \"por enfermedad\"",
             "Choose category • time • pay. Goes live instantly.":"Elige categoría • hora • pago. Se publica al instante.",
             "Choose your worker":"Elige a tu trabajador",
-            "Review up to three applicants and choose one for $6.25.":"Revisa hasta tres candidatos y elige a uno por $6.25.",
+            "Review up to three applicants and choose one for US$6.25 or CA$6.25.":"Revisa hasta tres candidatos y elige a uno por US$6.25 o CA$6.25.",
             "Confirm & operate":"Confirma y opera",
             "Direct coordination. No platform fees on the shift itself.":"Coordinación directa. Sin comisiones de plataforma sobre el turno.",
-            "CISTYR is a direct matching platform. Businesses and workers handle all payments, scheduling, and compliance directly. Always verify qualifications and follow CA labor laws.":"CISTYR es una plataforma de emparejamiento directo. Los negocios y trabajadores gestionan pagos, horarios y cumplimiento directamente. Verifica siempre las cualificaciones y cumple las leyes laborales de California.",
+            "CISTYR is a direct matching platform. Businesses and workers handle all payments, scheduling, and compliance directly. Always verify qualifications and follow local labor laws.":"CISTYR es una plataforma de emparejamiento directo. Los negocios y trabajadores gestionan pagos, horarios y cumplimiento directamente. Verifica siempre las cualificaciones y cumple las leyes laborales locales.",
             // app / board
             "Demo data saved in your browser":"Datos guardados en tu navegador",
             "Your Worker Profile":"Tu perfil de trabajador","Edit":"Editar","No resume uploaded yet":"Aún no has subido currículum",
@@ -1170,7 +1231,7 @@
             "🍔 Fast Food":"🍔 Comida rápida","🛍️ Retail":"🛍️ Comercio","🏥 Medical Non-Essential":"🏥 Médico no esencial",
             "Filter":"Filtrar","Near me":"Cerca de mí",
             "Any distance":"Cualquier distancia","Within 10 mi":"A menos de 10 mi","Within 25 mi":"A menos de 25 mi","Within 50 mi":"A menos de 50 mi",
-            "Shifts shown are same-day or next-day only • Sacramento & surrounding areas":"Solo se muestran turnos de hoy o mañana • Sacramento y alrededores",
+            "Shifts shown are same-day or next-day only":"Solo se muestran turnos de hoy o mañana",
             "Your Business Profile":"Tu perfil de negocio","POST NEW CALLED-IN-SICK SHIFT":"PUBLICAR NUEVO TURNO POR ENFERMEDAD",
             "CATEGORY":"CATEGORÍA","WHEN":"CUÁNDO","Today (Same Day)":"Hoy (mismo día)","Tomorrow":"Mañana",
             "START TIME":"HORA DE INICIO","END TIME":"HORA DE FIN","PAY RATE":"PAGO POR HORA",
@@ -1224,7 +1285,8 @@
             "Worker Mode":"Modo trabajador","— To the Rescue":"— Al rescate","Business Mode":"Modo negocio","— Need Rescue":"— Necesita rescate",
             "Browse shifts and tap \"To Your Rescue\" when you can cover":"Explora turnos y toca \"A tu rescate\" cuando puedas cubrir",
             "Post shifts instantly. Watch for the green light.":"Publica turnos al instante. Espera la luz verde.",
-            "open":"abiertos","mi away":"mi de distancia",
+            "open":"abiertos","mi away":"mi de distancia","km away":"km de distancia","Country":"País",
+            "ZIP or postal code":"Código postal","Review up to 3 interested workers, then pay":"Revisa hasta 3 trabajadores interesados y paga","to choose one.":"para elegir uno.",
             // toasts
             "Redirecting to secure checkout ($6.25)…":"Redirigiendo al pago seguro ($6.25)…",
             "Please tag the shift location — tap \"Use my current location\" below.":"Etiqueta la ubicación del turno — toca \"Usar mi ubicación actual\" abajo.",
@@ -1256,7 +1318,7 @@
             // placeholders
             "Your password":"Tu contraseña","e.g. RescuerRex":"ej. RescuerRex",
             "e.g. RescuerRex or Reliable_Alex":"ej. RescuerRex o AlexConfiable",
-            "Usually available same-day after 11am in Sacramento area":"Normalmente disponible el mismo día después de las 11am en el área de Sacramento",
+            "Usually available same-day after 11am":"Normalmente disponible el mismo día después de las 11am",
             "Downtown Sacramento, CA":"Centro de Sacramento, CA",
             "Server called in sick for dinner rush. Need reliable closer with food handler card.":"Mesero se reportó enfermo para la cena. Se necesita cierre confiable con tarjeta de manejo de alimentos."
         };
@@ -1290,6 +1352,7 @@
             try{ localStorage.setItem('cistyr_lang', currentLang); }catch(_){}
             document.documentElement.lang = currentLang;
             if(currentLang==='es') translateTree(document.body); else restoreAll();
+            updateMarketLabels();
             const enB=document.getElementById('lang-en'), esB=document.getElementById('lang-es');
             if(enB&&esB){ const on='bg-emerald-600 text-white', off='text-slate-600';
                 enB.className='px-2.5 py-1 rounded-2xl text-xs font-bold transition-colors '+(currentLang==='en'?on:off);
@@ -1630,7 +1693,7 @@
             let toShow = filteredPosts || posts;
             
             // In worker mode, show open + rescued (but rescued can be seen)
-            toShow = toShow.filter(p => true); // all for now
+            toShow = toShow.filter(p => p.country === market);
 
             if (sortByDistance && workerLat != null) {
                 toShow = toShow.slice().sort((a,b)=>{
@@ -1640,17 +1703,17 @@
                 });
             }
             
-            if (toShow.length === 0) {
-                grid.innerHTML = `<div class="col-span-full text-center py-8 text-slate-400">No shifts match your filters right now.</div>`;
-                return;
-            }
-            
-            const openCount = posts.filter(p => p.status === 'open').length;
+            const openCount = posts.filter(p => p.country === market && p.status === 'open').length;
             document.getElementById('open-count-badge').innerHTML = `${openCount} ${t('open')}`;
             document.getElementById('open-count-badge').className = openCount > 0 
                 ? 'text-xs font-mono bg-red-100 text-red-600 px-2.5 py-0.5 rounded-full' 
                 : 'text-xs font-mono bg-emerald-100 text-emerald-600 px-2.5 py-0.5 rounded-full';
             
+            if (toShow.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-8 text-slate-400">No shifts match your filters right now.</div>`;
+                return;
+            }
+
             toShow.forEach(post => {
                 const isOpen = post.status === 'open';
                 const card = document.createElement('div');
@@ -1678,7 +1741,8 @@
                                       post.category === 'Retail' ? 'bg-blue-100 text-blue-700' : 'bg-purple-100 text-purple-700';
                 const bizContact = (currentUser && post.rescuerId===currentUser.id && contactsById[post.businessId]) ? contactsById[post.businessId] : null;
                 const distMi = (workerLat!=null && post.lat!=null && post.lng!=null) ? haversineMiles(workerLat,workerLng,post.lat,post.lng) : null;
-                const distStr = (distMi!=null) ? ` <span class="text-emerald-600 font-semibold whitespace-nowrap">• ${distMi.toFixed(distMi<10?1:0)} ${t('mi away')}</span>` : '';
+                const distance = distMi * unitScale();
+                const distStr = (distMi!=null) ? ` <span class="text-emerald-600 font-semibold whitespace-nowrap">• ${distance.toFixed(distance<10?1:0)} ${t(unit()+' away')}</span>` : '';
                 
                 card.innerHTML = `
                     <div class="flex justify-between items-start">
@@ -1739,7 +1803,7 @@
         function filterShifts() {
             const category = document.getElementById('category-filter').value;
             const radiusEl = document.getElementById('distance-filter');
-            const radius = radiusEl ? parseFloat(radiusEl.value) : NaN;
+            const radius = radiusEl ? parseFloat(radiusEl.value) / unitScale() : NaN;
             let filtered = posts;
             if (category) filtered = filtered.filter(p => p.category === category);
             if (!isNaN(radius) && workerLat != null) {
@@ -1749,7 +1813,7 @@
         }
         function onDistanceFilterChange() {
             const radiusEl = document.getElementById('distance-filter');
-            const radius = radiusEl ? parseFloat(radiusEl.value) : NaN;
+            const radius = radiusEl ? parseFloat(radiusEl.value) / unitScale() : NaN;
             if (!isNaN(radius) && workerLat == null) { useNearMe(); return; }
             filterShifts();
         }
@@ -1831,7 +1895,7 @@
             const pay = document.getElementById('post-pay').value;
             let location = document.getElementById('post-location').value.trim();
             const notes = document.getElementById('post-notes').value.trim();
-            if (!location) location = businessProfile.address || "Sacramento Metro Area";
+            if (!location) location = businessProfile.address || (market === "CA" ? "Canada" : "United States");
             const timeStr = `${when} • ${start} – ${end}`;
             if (postLat == null || postLng == null) {
                 showToast('Please tag the shift location — tap "Use my current location" below.', 'error');
@@ -1844,13 +1908,14 @@
             const { data, error } = await sb.functions.invoke('cistyr-checkout', { body: {
                 category, when_label: when, start_time: start, end_time: end,
                 time_label: timeStr, pay_rate: parseFloat(pay)||0,
-                latitude: postLat, longitude: postLng,
+                country_code: market, latitude: postLat, longitude: postLng,
                 location, notes: notes || "Last-minute coverage needed. Reliable help appreciated."
             }});
             if (data?.free && !error) {
                 if (btn) btn.disabled = false;
                 await refreshBoard();
                 e.target.reset();
+                updateMarketLabels();
                 showToast('Shift posted. Up to three workers can apply.', 'success');
                 return;
             }
@@ -1903,7 +1968,7 @@
                         const skills = escapeHTML((profile.categories || []).join(', '));
                         const selectionButton = pending && pending.worker_id !== a.worker_id
                             ? '<span class="text-xs text-slate-400">Another checkout is in progress</span>'
-                            : `<button type="button" onclick="chooseWorker('${post.id}','${a.worker_id}')" class="text-xs text-white bg-red-600 px-3 py-2 rounded-xl">${pending ? 'Resume checkout' : 'Choose for $6.25'}</button>`;
+                            : `<button type="button" onclick="chooseWorker('${post.id}','${a.worker_id}')" class="text-xs text-white bg-red-600 px-3 py-2 rounded-xl">${pending ? 'Resume checkout · ' + post.fee : 'Choose for ' + post.fee}</button>`;
                         return `<div class="mt-2 flex flex-wrap items-center justify-between gap-2 border-t pt-2"><span>${name}${skills ? ` · ${skills}` : ''}</span>${selectionButton}</div>`;
                     }).join('') : '<p class="text-xs text-slate-500 mt-1">Waiting for workers to apply.</p>'}
                     ${pending ? `<button type="button" onclick="releaseSelection('${post.id}')" class="mt-2 text-xs underline">Change my choice</button>` : ''}
@@ -2429,6 +2494,7 @@
         // Initialize everything
         async function cistyrBoot(){
             initTailwind();
+            updateMarketLabels();
             document.addEventListener('keydown', function(e){
                 if (e.key === "Escape") {
                     const modals = document.querySelectorAll('.fixed.inset-0[style*="flex"]');
