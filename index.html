@@ -179,6 +179,8 @@
         <a href="#available-for-work" class="font-bold text-emerald-800">Available for Work <span aria-hidden="true">→</span></a>
     </div>
     <section id="available-for-work" class="max-w-screen-xl mx-auto px-6 py-10 scroll-mt-24" aria-labelledby="available-heading">
+        <div id="availability-layout" class="grid items-center gap-6">
+        <div class="min-w-0">
         <div class="flex flex-wrap items-center justify-between gap-3">
         <h2 id="available-heading" class="text-3xl font-bold text-slate-900">Available for Work</h2>
         <label class="flex flex-wrap items-center gap-2 text-sm font-semibold mb-2">Country
@@ -190,6 +192,14 @@
         </div>
         <p class="mt-2 text-slate-600">Workers: add your name and ZIP or postal code. Businesses: find and select workers near you.</p>
         <div id="availability-content" class="mt-5"></div>
+        </div>
+        <button hidden type="button" id="canada-newcomer" onclick="cistyrStart('worker')"
+                class="text-left rounded-2xl border border-red-200 bg-red-50 p-6 hover:bg-red-100 focus-visible:outline-red-700">
+            <span class="block text-2xl font-bold text-red-800"><span aria-hidden="true">🇨🇦 </span>New to Canada?</span>
+            <span class="block my-2 text-lg font-medium text-slate-900">Start your job experience here.</span>
+            <span class="inline-block mt-2 rounded-xl bg-red-700 text-white font-semibold px-4 py-3">Worker sign up / sign in <span aria-hidden="true">→</span></span>
+        </button>
+        </div>
     </section>
 
     <!-- Hero / Intro -->
@@ -1013,7 +1023,13 @@
         try { const saved = localStorage.getItem('cistyr_country'); if (['CA','US'].includes(saved)) market = saved; } catch {}
         const unitScale = () => market === 'CA' ? 1.609344 : 1;
         const unit = () => market === 'CA' ? 'km' : 'mi';
+        function updateNewcomerColumn() {
+            const visible = market === 'CA' && !currentUser;
+            document.getElementById('canada-newcomer').hidden = !visible;
+            document.getElementById('availability-layout').classList.toggle('lg:grid-cols-[3fr_2fr]', visible);
+        }
         function updateMarketLabels() {
+            updateNewcomerColumn();
             document.querySelectorAll('.market').forEach(el => el.value = market);
             document.querySelector('[data-fee]').textContent = market + '$6.25';
             document.querySelector('[data-rate]').textContent = market === 'CA' ? 'CAD/hr' : 'USD/hr';
@@ -1062,6 +1078,7 @@
             return {lat, lng, code, country};
         }
         async function renderAvailability() {
+            updateNewcomerColumn();
             const version = ++availabilityViewVersion;
             const content = document.getElementById('availability-content');
             availableRows = []; selectedWorkerIds = new Set();
@@ -1192,6 +1209,9 @@
         let currentLang = 'en';
         const _i18nOrig = new WeakMap();
         const I18N_ES = {
+            "New to Canada?":"¿Acabas de llegar a Canadá?",
+            "Start your job experience here.":"Empieza aquí a adquirir experiencia laboral.",
+            "Worker sign up / sign in":"Trabajadores: registrarse / iniciar sesión",
             // available workers
             "Available for Work":"Disponible para trabajar",
             "Workers: add your name and ZIP or postal code. Businesses: find and select workers near you.":"Trabajadores: agreguen su nombre y código postal. Negocios: busquen y seleccionen trabajadores cercanos.",
@@ -1340,6 +1360,9 @@
         const translations = {en:new Map(), es:new Map(Object.entries(I18N_ES)), fr:new Map(), pa:new Map(), hi:new Map(), zh:new Map()};
         const addedLanguages = ['fr','pa','hi','zh'];
         const labels = `
+New to Canada?|Vous venez d’arriver au Canada ?|ਕੈਨੇਡਾ ਵਿੱਚ ਨਵੇਂ ਹੋ?|कनाडा में नए हैं?|刚到加拿大？
+Start your job experience here.|Acquérez votre première expérience de travail ici.|ਆਪਣੇ ਕੰਮ ਦਾ ਤਜਰਬਾ ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ।|यहाँ से काम का अनुभव लेना शुरू करें।|从这里开始积累工作经验。
+Worker sign up / sign in|Travailleur : inscription / connexion|ਕਾਮੇ ਲਈ ਰਜਿਸਟ੍ਰੇਸ਼ਨ / ਲੌਗ ਇਨ|कर्मचारी पंजीकरण / लॉग इन|求职者注册 / 登录
 How it Works|Mode d’emploi|ਕਿਵੇਂ ਕੰਮ ਕਰਦਾ ਹੈ|कैसे काम करता है|使用说明
 Browse All|Tout voir|ਸਭ ਵੇਖੋ|सभी देखें|浏览全部
 Worker|Travailleur|ਕਾਮਾ|कर्मचारी|求职者
