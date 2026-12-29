@@ -101,6 +101,16 @@
 
         .ad-placement { min-height: 120px; }
         .ad-placement ins.adsbygoogle { display: block; width: 100%; }
+    nav > div > div, nav > div > div > div:last-child { flex-wrap:wrap; gap: .4rem; }
+        @media(max-width: 850px) {
+            nav > div > div { padding: .5rem; }
+            nav > div > div > div:last-child { flex:1; justify-content:flex-end; }
+            nav button { padding: .45rem .55rem !important; margin:0 !important; }
+            nav img { width:60px; height:60px; }
+            #language { order:-1; }
+        }
+        html:not([lang=en]) body { overflow-wrap:anywhere; }
+        html:is([lang=hi],[lang=pa]) :is(h1,h2,h3,button) { line-height:1.45; }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800">
@@ -129,11 +139,15 @@
                         <span>Browse All</span>
                     </button>
                     
-                    <!-- Language toggle -->
-                    <div class="flex items-center bg-slate-100 rounded-3xl p-1 ml-1">
-                        <button id="lang-en" onclick="setLang('en')" class="px-2.5 py-1 rounded-2xl text-xs font-bold transition-colors bg-emerald-600 text-white">EN</button>
-                        <button id="lang-es" onclick="setLang('es')" class="px-2.5 py-1 rounded-2xl text-xs font-bold transition-colors text-slate-600">ES</button>
-                    </div>
+                    <select id="language" aria-label="Language / Langue" translate="no" onchange="setLang(this.value)"
+                        class="rounded-xl bg-emerald-50 py-2 px-2 text-sm font-semibold text-emerald-900">
+                        <option value="en" lang="en">English</option>
+                        <option value="fr" lang="fr-CA">Français</option>
+                        <option value="pa" lang="pa">ਪੰਜਾਬੀ</option>
+                        <option value="hi" lang="hi">हिन्दी</option>
+                        <option value="zh" lang="zh-Hans">简体中文</option>
+                        <option value="es" lang="es">Español</option>
+                    </select>
 
                     <!-- Role Toggle -->
                     <div class="flex items-center bg-slate-100 rounded-3xl p-1 shadow-inner ml-2">
@@ -874,8 +888,8 @@
         function askJobFaq(index) {
             const faq = jobFaqs[index];
             if (!faq) return;
-            addJobHelpMessage(currentLang === 'es' ? faq.esQuestion : faq.question, 'user');
-            addJobHelpMessage(currentLang === 'es' ? faq.esAnswer : faq.answer, 'assistant');
+            addJobHelpMessage(faq.question, 'user');
+            addJobHelpMessage(faq.answer, 'assistant');
         }
 
         async function askJobHelp(event) {
@@ -1006,7 +1020,7 @@
             document.getElementById('post-location').placeholder = market === 'CA' ? 'Toronto, ON' : 'Sacramento, CA';
             document.querySelectorAll('#distance-filter option, #available-radius option').forEach(el => {
                 if (!Number(el.value)) return;
-                const prefix = el.closest('#distance-filter') ? (currentLang === 'es' ? 'A menos de ' : 'Within ') : '';
+                const prefix = el.closest('#distance-filter') ? (t('Within') + ' ') : '';
                 el.textContent = prefix + el.value + ' ' + unit();
             });
         }
@@ -1080,7 +1094,7 @@
                 availableOrigin = null;
             }
             updateMarketLabels();
-            if (currentLang === 'es') translateTree(content);
+            translateTree(content);
         }
         async function saveAvailability(event) {
             event.preventDefault();
@@ -1174,7 +1188,7 @@
             checkbox.disabled = false;
         }
 
-        // ===== i18n (English / Spanish) =====
+        // ===== Interface languages =====
         let currentLang = 'en';
         const _i18nOrig = new WeakMap();
         const I18N_ES = {
@@ -1322,45 +1336,209 @@
             "Downtown Sacramento, CA":"Centro de Sacramento, CA",
             "Server called in sick for dinner rush. Need reliable closer with food handler card.":"Mesero se reportó enfermo para la cena. Se necesita cierre confiable con tarjeta de manejo de alimentos."
         };
-        function t(s){ if(currentLang!=='es' || s==null) return s; const k=String(s).trim(); return (I18N_ES[k]!=null) ? I18N_ES[k] : s; }
-        function _tNode(node){
-            const p=node.parentNode; if(p && (p.nodeName==='SCRIPT'||p.nodeName==='STYLE')) return;
-            const raw=node.nodeValue; if(!raw) return; const key=raw.trim(); if(!key) return;
-            const tr=I18N_ES[key]; if(tr!=null){ if(!_i18nOrig.has(node)) _i18nOrig.set(node, raw); node.nodeValue = raw.replace(key, tr); }
+        // Each row: English | Canadian French | Punjabi | Hindi | Simplified Chinese
+        const translations = {en:new Map(), es:new Map(Object.entries(I18N_ES)), fr:new Map(), pa:new Map(), hi:new Map(), zh:new Map()};
+        const addedLanguages = ['fr','pa','hi','zh'];
+        const labels = `
+How it Works|Mode d’emploi|ਕਿਵੇਂ ਕੰਮ ਕਰਦਾ ਹੈ|कैसे काम करता है|使用说明
+Browse All|Tout voir|ਸਭ ਵੇਖੋ|सभी देखें|浏览全部
+Worker|Travailleur|ਕਾਮਾ|कर्मचारी|求职者
+Business|Entreprise|ਕਾਰੋਬਾਰ|व्यवसाय|商家
+Sign in|Connexion|ਲੌਗ ਇਨ|लॉग इन|登录
+Sign out|Déconnexion|ਲੌਗ ਆਉਟ|लॉग आउट|退出
+Available for Work|Disponible pour travailler|ਕੰਮ ਲਈ ਉਪਲਬਧ|काम के लिए उपलब्ध|可上班
+Country|Pays|ਦੇਸ਼|देश|国家
+United States · USD · mi|États-Unis · USD · mi|ਅਮਰੀਕਾ · USD · mi|अमेरिका · USD · mi|美国 · USD · mi
+Canada · CAD · km|Canada · CAD · km|ਕੈਨੇਡਾ · CAD · km|कनाडा · CAD · km|加拿大 · CAD · km
+Workers: add your name and ZIP or postal code. Businesses: find and select workers near you.|Travailleurs : entrez votre nom et votre code postal. Entreprises : trouvez et choisissez des travailleurs à proximité.|ਕਾਮੇ ਆਪਣਾ ਨਾਮ ਅਤੇ ਡਾਕ ਕੋਡ ਭਰਨ। ਕਾਰੋਬਾਰ ਨੇੜਲੇ ਕਾਮੇ ਲੱਭ ਕੇ ਚੁਣਨ।|कर्मचारी अपना नाम और पोस्टल कोड भरें। व्यवसाय आस-पास के कर्मचारी खोजें और चुनें।|求职者请填写姓名和邮编。商家可查找并选择附近的工作人员。
+Worker sign in / sign up|Travailleur : connexion / inscription|ਕਾਮੇ ਲਈ ਲੌਗ ਇਨ / ਰਜਿਸਟ੍ਰੇਸ਼ਨ|कर्मचारी लॉग इन / पंजीकरण|求职者登录 / 注册
+Business sign in / sign up|Entreprise : connexion / inscription|ਕਾਰੋਬਾਰ ਲਈ ਲੌਗ ਇਨ / ਰਜਿਸਟ੍ਰੇਸ਼ਨ|व्यवसाय लॉग इन / पंजीकरण|商家登录 / 注册
+Same-day & next-day temp staffing|Du renfort pour aujourd’hui et demain|ਅੱਜ ਅਤੇ ਕੱਲ੍ਹ ਲਈ ਅਸਥਾਈ ਸਟਾਫ਼|आज और कल के लिए अस्थायी स्टाफ़|今明两天的临时用工
+Called in Sick.|Une absence pour maladie ?|ਕੋਈ ਬਿਮਾਰ ਹੈ?|कोई बीमार है?|员工请病假？
+To Your Rescue.|On vient à la rescousse.|ਅਸੀਂ ਹਾਜ਼ਰ ਹਾਂ।|हम मदद के लिए हैं।|我们来帮忙。
+Instant matching for fast food, retail & medical support shifts when plans change.|Trouvez vite du renfort en restauration rapide, en commerce de détail et en soutien médical.|ਫਾਸਟ ਫੂਡ, ਦੁਕਾਨਾਂ ਅਤੇ ਮੈਡੀਕਲ ਸਹਾਇਤਾ ਦੀਆਂ ਸ਼ਿਫਟਾਂ ਲਈ ਤੁਰੰਤ ਕਾਮੇ ਲੱਭੋ।|फास्ट फ़ूड, रिटेल और चिकित्सा सहायता की शिफ़्ट के लिए तुरंत कर्मचारी खोजें।|临时缺人？快速匹配快餐、零售和医疗辅助岗位。
+I'm Ready to Rescue|Je veux faire un remplacement|ਮੈਂ ਸ਼ਿਫਟ ਲਈ ਤਿਆਰ ਹਾਂ|मैं शिफ़्ट के लिए तैयार हूँ|我可以替班
+Post a Called-In-Sick Shift|Publier un quart à remplacer|ਖਾਲੀ ਸ਼ਿਫਟ ਪੋਸਟ ਕਰੋ|खाली शिफ़्ट पोस्ट करें|发布替班需求
+United States • Canada|États-Unis • Canada|ਅਮਰੀਕਾ • ਕੈਨੇਡਾ|अमेरिका • कनाडा|美国 • 加拿大
+SIMPLE • FAST • DIRECT|SIMPLE • RAPIDE • DIRECT|ਸੌਖਾ • ਤੇਜ਼ • ਸਿੱਧਾ|सरल • तेज़ • सीधा|简单 • 快速 • 直接
+How CISTYR Works|Comment fonctionne CISTYR|CISTYR ਕਿਵੇਂ ਕੰਮ ਕਰਦਾ ਹੈ|CISTYR कैसे काम करता है|如何使用 CISTYR
+No middlemen. No recruiters. Just real people helping real businesses when it matters most.|Sans intermédiaire ni recruteur. Les travailleurs aident directement les entreprises au bon moment.|ਬਿਨਾਂ ਵਿਚੋਲਿਆਂ ਦੇ ਲੋੜ ਵੇਲੇ ਕਾਰੋਬਾਰਾਂ ਨਾਲ ਸਿੱਧਾ ਸੰਪਰਕ।|बिना बिचौलियों के ज़रूरत के समय व्यवसायों से सीधा संपर्क।|无需中介，求职者直接帮助急需人手的商家。
+For Workers|Pour les travailleurs|ਕਾਮਿਆਂ ਲਈ|कर्मचारियों के लिए|求职者
+For Businesses|Pour les entreprises|ਕਾਰੋਬਾਰਾਂ ਲਈ|व्यवसायों के लिए|商家
+Welcome back|Bon retour|ਜੀ ਆਇਆਂ ਨੂੰ|फिर से स्वागत है|欢迎回来
+Sign in to post or rescue shifts.|Connectez-vous pour publier ou accepter un quart.|ਸ਼ਿਫਟ ਪਾਉਣ ਜਾਂ ਲੈਣ ਲਈ ਲੌਗ ਇਨ ਕਰੋ।|शिफ़्ट पोस्ट करने या लेने के लिए लॉग इन करें।|登录后发布或接受班次。
+Create your CISTYR account|Créez votre compte CISTYR|ਆਪਣਾ CISTYR ਖਾਤਾ ਬਣਾਓ|अपना CISTYR खाता बनाएँ|创建 CISTYR 账户
+Create account|Créer un compte|ਖਾਤਾ ਬਣਾਓ|खाता बनाएँ|创建账户
+Already have an account?|Déjà un compte ?|ਪਹਿਲਾਂ ਹੀ ਖਾਤਾ ਹੈ?|पहले से खाता है?|已有账户？
+New to CISTYR?|Première visite sur CISTYR ?|CISTYR ’ਤੇ ਨਵੇਂ ਹੋ?|CISTYR पर नए हैं?|初次使用 CISTYR？
+I AM A…|Je suis…|ਮੈਂ ਹਾਂ…|मैं हूँ…|我是…
+Worker (job seeker)|Travailleur (en recherche d’emploi)|ਕਾਮਾ (ਕੰਮ ਦੀ ਭਾਲ ਵਿੱਚ)|कर्मचारी (नौकरी की तलाश में)|求职者
+Business (employer)|Entreprise (employeur)|ਕਾਰੋਬਾਰ (ਮਾਲਕ)|व्यवसाय (नियोक्ता)|商家（雇主）
+PROFILE NAME (SHOWN PUBLICLY)|Nom du profil (public)|ਪ੍ਰੋਫਾਈਲ ਨਾਮ (ਜਨਤਕ)|प्रोफ़ाइल नाम (सार्वजनिक)|个人资料名称（公开）
+EMAIL|Courriel|ਈਮੇਲ|ईमेल|电子邮箱
+PASSWORD|Mot de passe|ਪਾਸਵਰਡ|पासवर्ड|密码
+PHONE|Téléphone|ਫ਼ੋਨ|फ़ोन|电话
+Enter your email and password.|Saisissez votre courriel et votre mot de passe.|ਈਮੇਲ ਅਤੇ ਪਾਸਵਰਡ ਭਰੋ।|ईमेल और पासवर्ड भरें।|请输入邮箱和密码。
+Name|Nom|ਨਾਮ|नाम|姓名
+ZIP or postal code|Code postal|ਡਾਕ ਕੋਡ|पोस्टल कोड|邮编
+Business ZIP or postal code|Code postal de l’entreprise|ਕਾਰੋਬਾਰ ਦਾ ਡਾਕ ਕੋਡ|व्यवसाय का पोस्टल कोड|商家邮编
+I am available for work|Je suis disponible pour travailler|ਮੈਂ ਕੰਮ ਲਈ ਉਪਲਬਧ ਹਾਂ|मैं काम के लिए उपलब्ध हूँ|我可以上班
+Save availability|Enregistrer ma disponibilité|ਉਪਲਬਧਤਾ ਸੰਭਾਲੋ|उपलब्धता सहेजें|保存可上班状态
+Find workers|Trouver des travailleurs|ਕਾਮੇ ਲੱਭੋ|कर्मचारी खोजें|查找员工
+Use my location|Utiliser ma position|ਮੇਰੀ ਥਾਂ ਵਰਤੋ|मेरी लोकेशन इस्तेमाल करें|使用我的位置
+Within|Rayon de|ਦਾਇਰਾ|दायरा|半径
+Show selected workers only|Afficher seulement les travailleurs choisis|ਸਿਰਫ਼ ਚੁਣੇ ਕਾਮੇ ਵੇਖੋ|केवल चुने कर्मचारी दिखाएँ|仅显示已选员工
+Enter your ZIP or postal code or use your location.|Entrez votre code postal ou utilisez votre position.|ਡਾਕ ਕੋਡ ਭਰੋ ਜਾਂ ਆਪਣੀ ਥਾਂ ਵਰਤੋ।|पोस्टल कोड भरें या अपनी लोकेशन इस्तेमाल करें।|请输入邮编或使用当前位置。
+Your Worker Profile|Votre profil de travailleur|ਤੁਹਾਡੀ ਕਾਮਾ ਪ੍ਰੋਫਾਈਲ|आपकी कर्मचारी प्रोफ़ाइल|您的求职资料
+Edit|Modifier|ਸੋਧੋ|बदलें|编辑
+No resume uploaded yet|Aucun CV téléversé|ਅਜੇ ਰਿਜ਼ਿਊਮੇ ਨਹੀਂ ਪਾਇਆ|अभी बायोडाटा अपलोड नहीं किया|尚未上传简历
+Private. Only verified businesses you rescue a shift for can view your resume.|Confidentiel. Seules les entreprises vérifiées pour lesquelles vous faites un remplacement peuvent voir votre CV.|ਨਿੱਜੀ। ਸਿਰਫ਼ ਉਹ ਤਸਦੀਕਸ਼ੁਦਾ ਕਾਰੋਬਾਰ ਤੁਹਾਡਾ ਰਿਜ਼ਿਊਮੇ ਵੇਖ ਸਕਦੇ ਹਨ ਜਿਨ੍ਹਾਂ ਲਈ ਤੁਸੀਂ ਸ਼ਿਫਟ ਲੈਂਦੇ ਹੋ।|निजी। केवल वे सत्यापित व्यवसाय आपका बायोडाटा देख सकते हैं जिनकी शिफ़्ट आप लेते हैं।|仅限您为其替班的已验证商家查看您的简历。
+Available Rescue Shifts|Quarts à pourvoir|ਖਾਲੀ ਸ਼ਿਫਟਾਂ|खाली शिफ़्टें|可接班次
+open|à pourvoir|ਖਾਲੀ|खाली|个空缺
+All Categories|Toutes les catégories|ਸਾਰੀਆਂ ਸ਼੍ਰੇਣੀਆਂ|सभी श्रेणियाँ|全部类别
+Fast Food|Restauration rapide|ਫਾਸਟ ਫੂਡ|फ़ास्ट फ़ूड|快餐
+Retail|Commerce de détail|ਪ੍ਰਚੂਨ|खुदरा|零售
+Medical Non-Essential|Services médicaux non essentiels|ਗ਼ੈਰ-ਜ਼ਰੂਰੀ ਮੈਡੀਕਲ ਸੇਵਾਵਾਂ|गैर-आवश्यक चिकित्सा सेवाएँ|非必要医疗服务
+Filter|Filtrer|ਛਾਂਟੋ|फ़िल्टर|筛选
+Near me|À proximité|ਮੇਰੇ ਨੇੜੇ|मेरे पास|附近
+Any distance|Toute distance|ਕੋਈ ਵੀ ਦੂਰੀ|कोई भी दूरी|不限距离
+Shifts shown are same-day or next-day only|Seuls les quarts d’aujourd’hui et de demain sont affichés|ਸਿਰਫ਼ ਅੱਜ ਅਤੇ ਕੱਲ੍ਹ ਦੀਆਂ ਸ਼ਿਫਟਾਂ|केवल आज और कल की शिफ़्टें|仅显示今天和明天的班次
+Your Business Profile|Votre profil d’entreprise|ਤੁਹਾਡੀ ਕਾਰੋਬਾਰੀ ਪ੍ਰੋਫਾਈਲ|आपकी व्यावसायिक प्रोफ़ाइल|您的商家资料
+POST NEW CALLED-IN-SICK SHIFT|Publier un quart à remplacer|ਨਵੀਂ ਖਾਲੀ ਸ਼ਿਫਟ ਪਾਓ|नई खाली शिफ़्ट पोस्ट करें|发布新替班需求
+CATEGORY|Catégorie|ਸ਼੍ਰੇਣੀ|श्रेणी|类别
+WHEN|Date|ਕਦੋਂ|कब|日期
+Today (Same Day)|Aujourd’hui|ਅੱਜ|आज|今天
+Tomorrow|Demain|ਕੱਲ੍ਹ|कल|明天
+START TIME|Heure de début|ਸ਼ੁਰੂਆਤ|शुरू होने का समय|开始时间
+END TIME|Heure de fin|ਸਮਾਪਤੀ|समाप्ति समय|结束时间
+PAY RATE|Taux horaire|ਪ੍ਰਤੀ ਘੰਟਾ ਮਿਹਨਤਾਨਾ|प्रति घंटा वेतन|时薪
+LOCATION (or use profile)|Lieu (ou celui du profil)|ਥਾਂ (ਜਾਂ ਪ੍ਰੋਫਾਈਲ ਵਾਲੀ)|स्थान (या प्रोफ़ाइल वाला)|地点（或使用资料中的地址）
+NOTES / REASON (visible to workers)|Notes / motif (visibles aux travailleurs)|ਨੋਟ / ਕਾਰਨ (ਕਾਮਿਆਂ ਨੂੰ ਦਿਸੇਗਾ)|नोट / कारण (कर्मचारियों को दिखेगा)|备注 / 原因（员工可见）
+PUBLISH SHIFT FREE|Publier gratuitement|ਮੁਫ਼ਤ ਸ਼ਿਫਟ ਪੋਸਟ ਕਰੋ|मुफ़्त शिफ़्ट पोस्ट करें|免费发布班次
+Posting is FREE|Publication GRATUITE|ਪੋਸਟ ਕਰਨਾ ਮੁਫ਼ਤ ਹੈ|पोस्ट करना मुफ़्त है|免费发布
+Review up to 3 interested workers, then pay|Examinez jusqu’à 3 candidatures, puis payez|ਵੱਧ ਤੋਂ ਵੱਧ 3 ਕਾਮੇ ਵੇਖੋ, ਫਿਰ|अधिकतम 3 कर्मचारी देखें, फिर|最多查看3位有意向的员工，支付
+to choose one.|pour choisir une personne.|ਦੇ ਕੇ ਇੱਕ ਚੁਣੋ।|देकर एक चुनें।|选择一位。
+Your Posted Shifts|Vos quarts publiés|ਤੁਹਾਡੀਆਂ ਪੋਸਟ ਕੀਤੀਆਂ ਸ਼ਿਫਟਾਂ|आपकी पोस्ट की गई शिफ़्टें|已发布的班次
+No shifts posted yet|Aucun quart publié|ਅਜੇ ਕੋਈ ਸ਼ਿਫਟ ਨਹੀਂ ਪਾਈ|अभी कोई शिफ़्ट पोस्ट नहीं की|尚未发布班次
+BUSINESS NAME|Nom de l’entreprise|ਕਾਰੋਬਾਰ ਦਾ ਨਾਮ|व्यवसाय का नाम|商家名称
+Enter business name|Entrez le nom de l’entreprise|ਕਾਰੋਬਾਰ ਦਾ ਨਾਮ ਭਰੋ|व्यवसाय का नाम भरें|输入商家名称
+FULL ADDRESS|Adresse complète|ਪੂਰਾ ਪਤਾ|पूरा पता|详细地址
+CATEGORIES YOU CAN WORK|Domaines de travail|ਕੰਮ ਦੀਆਂ ਸ਼੍ਰੇਣੀਆਂ|काम की श्रेणियाँ|可从事的工作类别
+RESUME / CERTIFICATIONS|CV / attestations|ਰਿਜ਼ਿਊਮੇ / ਸਰਟੀਫਿਕੇਟ|बायोडाटा / प्रमाणपत्र|简历 / 证书
+Upload PDF or DOC|Téléverser un PDF ou DOC|PDF ਜਾਂ DOC ਅੱਪਲੋਡ ਕਰੋ|PDF या DOC अपलोड करें|上传 PDF 或 DOC
+QUICK AVAILABILITY NOTE|Vos disponibilités|ਉਪਲਬਧਤਾ ਬਾਰੇ ਨੋਟ|उपलब्धता का विवरण|可上班时间说明
+SAVE PROFILE|Enregistrer le profil|ਪ੍ਰੋਫਾਈਲ ਸੰਭਾਲੋ|प्रोफ़ाइल सहेजें|保存资料
+Cancel|Annuler|ਰੱਦ ਕਰੋ|रद्द करें|取消
+APPLY TO RESCUE|Proposer mes services|ਸ਼ਿਫਟ ਲਈ ਅਰਜ਼ੀ ਦਿਓ|शिफ़्ट के लिए आवेदन करें|申请替班
+No shifts match your filters right now.|Aucun quart ne correspond à vos critères pour le moment.|ਫਿਲਹਾਲ ਕੋਈ ਮੇਲ ਖਾਂਦੀ ਸ਼ਿਫਟ ਨਹੀਂ।|अभी कोई शिफ़्ट आपके फ़िल्टर से मेल नहीं खाती।|暂无符合条件的班次。
+Job Seeker Help|Aide à la recherche d’emploi|ਕੰਮ ਲੱਭਣ ਲਈ ਮਦਦ|नौकरी खोजने में सहायता|求职帮助
+Choose a common question or ask your own.|Choisissez une question ou posez la vôtre.|ਸਵਾਲ ਚੁਣੋ ਜਾਂ ਆਪਣਾ ਪੁੱਛੋ।|सवाल चुनें या अपना सवाल पूछें।|选择常见问题或自行提问。
+How do I apply?|Comment postuler ?|ਅਰਜ਼ੀ ਕਿਵੇਂ ਦੇਵਾਂ?|आवेदन कैसे करूँ?|如何申请？
+Who is hiring now?|Qui embauche ?|ਕੌਣ ਭਰਤੀ ਕਰ ਰਿਹਾ ਹੈ?|कौन भर्ती कर रहा है?|谁在招聘？
+What experience do I need?|Quelle expérience faut-il ?|ਕਿਹੜਾ ਤਜਰਬਾ ਚਾਹੀਦਾ ਹੈ?|क्या अनुभव चाहिए?|需要什么经验？
+Ask|Demander|ਪੁੱਛੋ|पूछें|提问
+faq0|Créez un profil, trouvez un quart à proximité et touchez « Proposer mes services ». L’entreprise choisit une personne parmi trois candidatures au maximum.|ਪ੍ਰੋਫਾਈਲ ਬਣਾਓ, ਨੇੜਲੀ ਸ਼ਿਫਟ ਲੱਭੋ ਅਤੇ “ਸ਼ਿਫਟ ਲਈ ਅਰਜ਼ੀ ਦਿਓ” ਦਬਾਓ। ਕਾਰੋਬਾਰ ਵੱਧ ਤੋਂ ਵੱਧ ਤਿੰਨ ਵਿੱਚੋਂ ਇੱਕ ਚੁਣਦਾ ਹੈ।|प्रोफ़ाइल बनाएँ, पास की शिफ़्ट खोजें और “शिफ़्ट के लिए आवेदन करें” दबाएँ। व्यवसाय अधिकतम तीन में से एक को चुनता है।|创建资料，查找附近班次，点击“申请替班”。商家最多从三人中选择一人。
+faq1|Consultez les quarts publiés avec « À proximité » et le filtre de distance. Les alertes automatiques ne sont pas encore offertes.|ਨੇੜਲੀਆਂ ਸ਼ਿਫਟਾਂ ਲਈ “ਮੇਰੇ ਨੇੜੇ” ਅਤੇ ਦੂਰੀ ਦਾ ਫਿਲਟਰ ਵਰਤੋ। ਹਾਲੇ ਆਪਣੇ ਆਪ ਸੂਚਨਾਵਾਂ ਨਹੀਂ ਮਿਲਦੀਆਂ।|“मेरे पास” और दूरी फ़िल्टर से शिफ़्ट देखें। स्वचालित सूचनाएँ अभी उपलब्ध नहीं हैं।|使用“附近”和距离筛选查看商家发布的班次。暂不支持自动通知。
+faq2|Lisez les exigences de chaque quart. Certains ne demandent aucune expérience.|ਸ਼ਿਫਟ ਦੀਆਂ ਸ਼ਰਤਾਂ ਪੜ੍ਹੋ। ਕੁਝ ਲਈ ਤਜਰਬਾ ਜ਼ਰੂਰੀ ਨਹੀਂ।|हर शिफ़्ट की शर्तें पढ़ें। कुछ में अनुभव ज़रूरी नहीं है।|请查看每个班次的要求。有些岗位无需经验。
+Pick up shifts fast|Trouvez vite un quart|ਛੇਤੀ ਸ਼ਿਫਟ ਲਵੋ|जल्दी शिफ़्ट पाएँ|快速接班
+Create profile & upload resume|Créez un profil et téléversez votre CV|ਪ੍ਰੋਫਾਈਲ ਬਣਾਓ ਤੇ ਰਿਜ਼ਿਊਮੇ ਪਾਓ|प्रोफ़ाइल बनाएँ और बायोडाटा अपलोड करें|创建资料并上传简历
+Takes 60 seconds. Add your categories & availability.|En 60 secondes, indiquez vos domaines et disponibilités.|60 ਸਕਿੰਟਾਂ ਵਿੱਚ ਸ਼੍ਰੇਣੀਆਂ ਤੇ ਉਪਲਬਧਤਾ ਭਰੋ।|60 सेकंड में श्रेणियाँ और उपलब्धता भरें।|用60秒填写工作类别和可上班时间。
+Browse "Called in Sick" posts|Consultez les demandes de remplacement|ਖਾਲੀ ਸ਼ਿਫਟਾਂ ਵੇਖੋ|खाली शिफ़्टें देखें|浏览替班信息
+Filter by category, time, and location near you.|Filtrez par catégorie, heure et lieu.|ਸ਼੍ਰੇਣੀ, ਸਮਾਂ ਤੇ ਥਾਂ ਚੁਣੋ।|श्रेणी, समय और स्थान चुनें।|按类别、时间和地点筛选。
+Apply to rescue a shift|Proposez vos services|ਸ਼ਿਫਟ ਲਈ ਅਰਜ਼ੀ ਦਿਓ|शिफ़्ट के लिए आवेदन करें|申请替班
+The business reviews up to three workers and chooses one.|L’entreprise examine jusqu’à trois candidatures et en choisit une.|ਕਾਰੋਬਾਰ ਵੱਧ ਤੋਂ ਵੱਧ ਤਿੰਨ ਵਿੱਚੋਂ ਇੱਕ ਚੁਣਦਾ ਹੈ।|व्यवसाय अधिकतम तीन में से एक को चुनता है।|商家最多从三人中选择一人。
+Show up & get paid|Travaillez et faites-vous payer|ਕੰਮ ਕਰੋ ਤੇ ਪੈਸੇ ਲਵੋ|काम करें और पैसे पाएँ|上班并领取报酬
+Direct with the business. Keep 100% of your earnings.|L’entreprise vous verse directement 100 % de vos gains.|ਕਾਰੋਬਾਰ ਤੋਂ ਸਿੱਧੀ ਪੂਰੀ ਕਮਾਈ ਲਵੋ।|व्यवसाय से सीधे अपनी पूरी कमाई पाएँ।|商家直接支付，收入全部归您。
+Fill gaps in minutes|Trouvez du renfort en quelques minutes|ਮਿੰਟਾਂ ਵਿੱਚ ਕਾਮੇ ਲੱਭੋ|मिनटों में कर्मचारी खोजें|几分钟内找到替班人手
+Set up your business profile|Créez votre profil d’entreprise|ਕਾਰੋਬਾਰੀ ਪ੍ਰੋਫਾਈਲ ਬਣਾਓ|व्यवसाय की प्रोफ़ाइल बनाएँ|创建商家资料
+Name, location, contact. One-time setup.|Entrez une fois le nom, le lieu et les coordonnées.|ਇੱਕ ਵਾਰ ਨਾਮ, ਥਾਂ ਤੇ ਸੰਪਰਕ ਭਰੋ।|एक बार नाम, स्थान और संपर्क भरें।|一次填写名称、地点和联系方式。
+Post a "Called in Sick" shift|Publiez un quart à remplacer|ਖਾਲੀ ਸ਼ਿਫਟ ਪਾਓ|खाली शिफ़्ट पोस्ट करें|发布替班需求
+Choose category • time • pay. Goes live instantly.|Choisissez la catégorie, l’heure et le salaire. Publication immédiate.|ਸ਼੍ਰੇਣੀ, ਸਮਾਂ ਤੇ ਤਨਖ਼ਾਹ ਚੁਣੋ। ਤੁਰੰਤ ਪੋਸਟ ਹੋਵੇਗੀ।|श्रेणी, समय और वेतन चुनें। तुरंत प्रकाशित होगा।|选择类别、时间和薪酬，立即发布。
+Choose your worker|Choisissez votre travailleur|ਕਾਮਾ ਚੁਣੋ|कर्मचारी चुनें|选择员工
+Review up to three applicants and choose one for US$6.25 or CA$6.25.|Examinez jusqu’à trois candidatures et choisissez-en une pour 6,25 $ US ou 6,25 $ CA.|ਵੱਧ ਤੋਂ ਵੱਧ ਤਿੰਨ ਵਿੱਚੋਂ US$6.25 ਜਾਂ CA$6.25 ਦੇ ਕੇ ਇੱਕ ਚੁਣੋ।|अधिकतम तीन में से US$6.25 या CA$6.25 देकर एक चुनें।|最多查看三位申请人，支付6.25美元或6.25加元选择一人。
+Confirm & operate|Confirmez et coordonnez|ਪੁਸ਼ਟੀ ਕਰੋ ਤੇ ਕੰਮ ਸ਼ੁਰੂ ਕਰੋ|पुष्टि करें और काम शुरू करें|确认并安排工作
+Direct coordination. No platform fees on the shift itself.|Coordonnez-vous directement. Aucuns frais sur le quart lui-même.|ਸਿੱਧੀ ਗੱਲ ਕਰੋ। ਸ਼ਿਫਟ ਉੱਤੇ ਕੋਈ ਵੱਖਰੀ ਫੀਸ ਨਹੀਂ।|सीधे संपर्क करें। शिफ़्ट पर अलग से प्लेटफ़ॉर्म शुल्क नहीं।|直接协调，班次本身不收平台费。
+CISTYR is a direct matching platform. Businesses and workers handle all payments, scheduling, and compliance directly. Always verify qualifications and follow local labor laws.|CISTYR met les parties en contact. Entreprises et travailleurs gèrent les paiements, les horaires et la conformité. Vérifiez les qualifications et respectez les lois locales du travail.|CISTYR ਸਿੱਧਾ ਸੰਪਰਕ ਕਰਾਉਂਦਾ ਹੈ। ਭੁਗਤਾਨ, ਸਮਾਂ ਅਤੇ ਨਿਯਮਾਂ ਦੀ ਪਾਲਣਾ ਦੋਵੇਂ ਧਿਰਾਂ ਆਪ ਸੰਭਾਲਣ। ਯੋਗਤਾ ਜਾਂਚੋ ਅਤੇ ਸਥਾਨਕ ਕਿਰਤ ਕਾਨੂੰਨ ਮੰਨੋ।|CISTYR सीधे संपर्क कराता है। भुगतान, समय और नियमों का पालन दोनों पक्ष खुद संभालें। योग्यताएँ जाँचें और स्थानीय श्रम कानून मानें।|CISTYR 提供直接匹配服务。商家与员工自行安排付款、排班和合规事宜。请核实资质并遵守当地劳动法规。
+Hi! I can help you find and apply for shifts on CISTYR.|Bonjour ! Je peux vous aider à trouver un quart et à postuler sur CISTYR.|ਸਤ ਸ੍ਰੀ ਅਕਾਲ! ਮੈਂ CISTYR ’ਤੇ ਸ਼ਿਫਟ ਲੱਭਣ ਤੇ ਅਰਜ਼ੀ ਦੇਣ ਵਿੱਚ ਮਦਦ ਕਰ ਸਕਦਾ ਹਾਂ।|नमस्ते! मैं CISTYR पर शिफ़्ट खोजने और आवेदन करने में मदद कर सकता हूँ।|您好！我可以帮您在 CISTYR 查找和申请班次。
+Common questions work without sign-in. Sign in as a worker for other questions.|Les questions fréquentes sont accessibles sans connexion. Pour les autres, connectez-vous comme travailleur.|ਆਮ ਸਵਾਲਾਂ ਲਈ ਲੌਗ ਇਨ ਦੀ ਲੋੜ ਨਹੀਂ। ਹੋਰ ਸਵਾਲਾਂ ਲਈ ਕਾਮੇ ਵਜੋਂ ਲੌਗ ਇਨ ਕਰੋ।|आम सवाल बिना लॉग इन पूछें। अन्य सवालों के लिए कर्मचारी के रूप में लॉग इन करें।|常见问题无需登录。其他问题请以求职者身份登录。
+Your password|Votre mot de passe|ਤੁਹਾਡਾ ਪਾਸਵਰਡ|आपका पासवर्ड|您的密码
+Ask about finding a shift…|Comment trouver un quart ?|ਸ਼ਿਫਟ ਲੱਭਣ ਬਾਰੇ ਪੁੱਛੋ…|शिफ़्ट खोजने के बारे में पूछें…|询问如何找班次…
+Enter any email address|Entrez une adresse courriel|ਈਮੇਲ ਪਤਾ ਭਰੋ|ईमेल पता भरें|输入邮箱地址
+Street, city, state or province 95818|Rue, ville, province, code postal|ਗਲੀ, ਸ਼ਹਿਰ, ਸੂਬਾ, ਡਾਕ ਕੋਡ|सड़क, शहर, प्रांत, पोस्टल कोड|街道、城市、省份、邮编
+Usually available same-day after 11am|Généralement disponible le jour même après 11 h|ਆਮ ਤੌਰ ’ਤੇ ਉਸੇ ਦਿਨ ਸਵੇਰੇ 11 ਵਜੇ ਤੋਂ ਬਾਅਦ|आमतौर पर उसी दिन सुबह 11 बजे के बाद उपलब्ध|通常当天上午11点后有空
+Personal or work email is welcome.|Courriel personnel ou professionnel accepté.|ਨਿੱਜੀ ਜਾਂ ਕੰਮ ਦੀ ਈਮੇਲ ਵਰਤੋ।|निजी या काम का ईमेल इस्तेमाल करें।|个人或工作邮箱均可。
+Used when posting shifts|Utilisé pour publier des quarts|ਸ਼ਿਫਟ ਪਾਉਣ ਵੇਲੇ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ|शिफ़्ट पोस्ट करते समय उपयोग होता है|发布班次时使用
+Visible to businesses when you rescue shifts|Visible par les entreprises lors des remplacements|ਸ਼ਿਫਟ ਲੈਣ ਵੇਲੇ ਕਾਰੋਬਾਰ ਨੂੰ ਦਿਸਦਾ ਹੈ|शिफ़्ट लेने पर व्यवसाय को दिखता है|替班时商家可见
+Contact Us|Nous joindre|ਸੰਪਰਕ ਕਰੋ|संपर्क करें|联系我们
+About|À propos|ਸਾਡੇ ਬਾਰੇ|हमारे बारे में|关于我们
+Local shifts in the United States and Canada|Quarts locaux aux États-Unis et au Canada|ਅਮਰੀਕਾ ਅਤੇ ਕੈਨੇਡਾ ਵਿੱਚ ਨੇੜਲੀਆਂ ਸ਼ਿਫਟਾਂ|अमेरिका और कनाडा में स्थानीय शिफ़्टें|美国和加拿大的本地班次
+Questions about shifts, accounts, or partnerships? Send us an email.|Des questions sur les quarts, les comptes ou les partenariats ? Écrivez-nous.|ਸ਼ਿਫਟਾਂ, ਖਾਤਿਆਂ ਜਾਂ ਭਾਈਵਾਲੀ ਬਾਰੇ ਸਵਾਲ ਹਨ? ਸਾਨੂੰ ਈਮੇਲ ਕਰੋ।|शिफ़्ट, खाते या साझेदारी से जुड़े सवाल हमें ईमेल करें।|对班次、账户或合作有疑问？请给我们发邮件。
+`.trim().split('\n');
+        labels.forEach(row => {
+            const [key,...values] = row.split('|');
+            addedLanguages.forEach((code,i) => translations[code].set(key,values[i]));
+        });
+        for(const faq of jobFaqs){
+            translations.es.set(faq.question,faq.esQuestion);
+            translations.es.set(faq.answer,faq.esAnswer);
         }
-        function translateTree(root){
-            if(!root) return;
-            if(root.nodeType===3){ if(currentLang==='es') _tNode(root); return; }
-            if(root.nodeType!==1) return;
-            if(currentLang==='es'){
-                const w=document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null); const ns=[]; let n;
-                while(n=w.nextNode()) ns.push(n); ns.forEach(_tNode);
-                (root.querySelectorAll?root.querySelectorAll('[placeholder]'):[]).forEach(el=>{
-                    const raw=el.getAttribute('placeholder'); if(!raw) return; const key=raw.trim();
-                    if(I18N_ES[key]!=null){ if(!el.dataset.i18nPh) el.dataset.i18nPh=raw; el.setAttribute('placeholder', I18N_ES[key]); }
-                });
+        for(const code of addedLanguages){
+            const dict=translations[code];
+            for(const [alias,key] of Object.entries({
+                'Create an account':'Create account','Use my current location':'Use my location',
+                'Enter a ZIP or postal code or use your location.':'Enter your ZIP or postal code or use your location.',
+                'PROFILE NAME (shown publicly — not your real name)':'PROFILE NAME (SHOWN PUBLICLY)',
+                'Business Profile':'Your Business Profile','SAVE BUSINESS PROFILE':'SAVE PROFILE'
+            })) dict.set(alias,dict.get(key));
+            for(const [i,faq] of jobFaqs.entries()){
+                dict.set(faq.question,dict.get(['How do I apply?','Who is hiring now?','What experience do I need?'][i]));
+                dict.set(faq.answer,dict.get('faq'+i));
             }
         }
-        function restoreAll(){
-            const w=document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null); const ns=[]; let n;
-            while(n=w.nextNode()) ns.push(n);
-            ns.forEach(node=>{ if(_i18nOrig.has(node)) node.nodeValue=_i18nOrig.get(node); });
-            document.querySelectorAll('[data-i18n-ph]').forEach(el=>{ el.setAttribute('placeholder', el.dataset.i18nPh); el.removeAttribute('data-i18n-ph'); });
+        function t(s) {
+            if(currentLang==='en'||typeof s!=='string') return s;
+            const key=s.trim().replace(/\s+/g,' ');
+            const dict=translations[currentLang];
+            const category=key.match(/^(🍔 |🛍️ |🏥 )(.+)$/u);
+            if(category) return category[1]+(dict.get(category[2])||category[2]);
+            if(/^\d+ open$/.test(key)) return key.replace('open',dict.get('open')||'open');
+            return dict.get(key) || s;
         }
-        function applyLang(lang){
-            currentLang = (lang==='es') ? 'es' : 'en';
-            try{ localStorage.setItem('cistyr_lang', currentLang); }catch(_){}
-            document.documentElement.lang = currentLang;
-            if(currentLang==='es') translateTree(document.body); else restoreAll();
+        function translateText(node){
+            if(!node.parentElement || node.parentElement.closest('script,style,[translate=no],textarea')) return;
+            const raw=node.nodeValue;
+            if(!raw.trim()) return;
+            const saved=_i18nOrig.get(node);
+            const original=saved && saved.rendered===raw ? saved.original : raw;
+            const rendered=original.replace(original.trim(),()=>t(original.trim()));
+            if(raw!==rendered){
+                _i18nOrig.set(node,{original,rendered});
+                node.nodeValue=rendered;
+            }
+        }
+        function translateTree(root){
+            if(root.nodeType===3) return translateText(root);
+            if(root.nodeType!==1) return;
+            const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+            while(walker.nextNode()) translateText(walker.currentNode);
+            for(const el of root.querySelectorAll('[placeholder]')){
+                if(el.placeholder!==el.dataset.rendered) el.dataset.original=el.placeholder;
+                el.placeholder=el.dataset.rendered=t(el.dataset.original);
+            }
+        }
+        function setLang(code){
+            currentLang=Object.hasOwn(translations,code)?code:'en';
+            const menu=document.getElementById('language');
+            menu.value=currentLang;
+            document.documentElement.lang=menu.selectedOptions[0].lang;
+            try { localStorage.setItem('cistyr_lang',currentLang); } catch {}
             updateMarketLabels();
-            const enB=document.getElementById('lang-en'), esB=document.getElementById('lang-es');
-            if(enB&&esB){ const on='bg-emerald-600 text-white', off='text-slate-600';
-                enB.className='px-2.5 py-1 rounded-2xl text-xs font-bold transition-colors '+(currentLang==='en'?on:off);
-                esB.className='px-2.5 py-1 rounded-2xl text-xs font-bold transition-colors '+(currentLang==='es'?on:off); }
+            translateTree(document.body);
         }
-        function setLang(lang){ applyLang(lang); if(currentUser) switchMode(currentMode); if(currentLang==='es') translateTree(document.body); }
-        const _i18nObs = new MutationObserver(muts=>{ if(currentLang!=='es') return;
-            for(const m of muts){ if(m.addedNodes) m.addedNodes.forEach(nd=>{ try{ translateTree(nd); }catch(_){} }); } });
+        const _i18nObs=new MutationObserver(records=>{
+            if(currentLang==='en') return;
+            for(const change of records) change.addedNodes.forEach(translateTree);
+        });
         try{ _i18nObs.observe(document.documentElement, { childList:true, subtree:true }); }catch(_){}
 
         // ===== Data loading =====
@@ -1704,7 +1882,7 @@
             }
             
             const openCount = posts.filter(p => p.country === market && p.status === 'open').length;
-            document.getElementById('open-count-badge').innerHTML = `${openCount} ${t('open')}`;
+            document.getElementById('open-count-badge').innerHTML = `${openCount} open`;
             document.getElementById('open-count-badge').className = openCount > 0 
                 ? 'text-xs font-mono bg-red-100 text-red-600 px-2.5 py-0.5 rounded-full' 
                 : 'text-xs font-mono bg-emerald-100 text-emerald-600 px-2.5 py-0.5 rounded-full';
@@ -2494,7 +2672,10 @@
         // Initialize everything
         async function cistyrBoot(){
             initTailwind();
-            updateMarketLabels();
+            let saved;
+            try { saved=localStorage.getItem('cistyr_lang'); } catch {}
+            const preferred=(navigator.languages || [navigator.language]).map(locale=>locale.toLowerCase().split('-')[0]);
+            setLang(saved || preferred.find(code=>Object.hasOwn(translations,code)) || 'en');
             document.addEventListener('keydown', function(e){
                 if (e.key === "Escape") {
                     const modals = document.querySelectorAll('.fixed.inset-0[style*="flex"]');
@@ -2509,15 +2690,6 @@
             sb.auth.onAuthStateChange((_event, s) => { applySession(s); });
             const { data:{ session } } = await sb.auth.getSession();
             await applySession(session);
-            try{
-                let sl = null;
-                try{ sl = localStorage.getItem('cistyr_lang'); }catch(_){}
-                if(!sl){
-                    const langs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || navigator.userLanguage || ''];
-                    if(langs.some(l => String(l).toLowerCase().startsWith('es'))) sl = 'es';
-                }
-                if(sl==='es') applyLang('es');
-            }catch(_){}
         }
         window.onload = cistyrBoot;
     </script>
