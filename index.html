@@ -3074,6 +3074,9 @@ Distances are approximate, based on workers’ postal areas. Select workers to s
             sb.auth.onAuthStateChange((_event, s) => { applySession(s); });
             const { data:{ session } } = await sb.auth.getSession();
             await applySession(session);
+            if (new URLSearchParams(location.search).get('join') === 'worker') {
+                cistyrStart('worker');
+            }
         }
         window.onload = cistyrBoot;
     </script>
