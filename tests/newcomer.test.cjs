@@ -34,7 +34,7 @@ function environment({url='https://www.cistyr.com/',locales=['en-US'],saved,fetc
         document:{getElementById:element,querySelector:element,querySelectorAll:()=>[]},
         fetch:fetcher || (async()=>({ok:true,status:200,json:async()=>({country:'CA'})})),
         currentUser:null,myRole:null,availabilityViewVersion:0, availableOrigin:null,availableRows:[],
-        postLat:null,postLng:null,authMode:'signup',filterShifts(){},
+        postLat:null,postLng:null,authMode:'signup',filterShifts(){},readWorkHistory:()=>({}),
         t:x=>x,translateTree(){},requireAuth:()=>true,loadAvailableWorkers:async()=>calls.push('search'),
         showToast:(text,type)=>calls.push({text,type}),
         setAuthMode:mode=>{context.authMode=mode},
@@ -196,7 +196,7 @@ test('all feedback strings have French, Punjabi, Hindi, Simplified Chinese and S
         vm.runInContext('currentLang='+JSON.stringify(lang),ctx);
         for(const key of keys) {
             const translated=vm.runInContext('t('+JSON.stringify(key)+')',ctx);
-            assert.notEqual(translated,key, lang+': '+key);
+            if (!(key==='No' && lang==='es')) assert.notEqual(translated,key, lang+': '+key);
             assert.ok(translated.trim(),lang+': '+key);
         }
         assert.notEqual(vm.runInContext("t('New to Canada?')",ctx),'New to Canada?');

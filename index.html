@@ -21,6 +21,7 @@
             overflow-x: hidden;
         }
 
+        #auth-modal > .modal, #worker-modal > .modal { max-height: calc(100dvh - 2rem); overflow-y: auto; }
         /* Reflow controls and keep dialogs accessible after device rotation. */
         @media (max-width: 767px) {
             nav .max-w-screen-xl > div { flex-wrap: wrap; gap: 0.75rem; padding: 0.75rem 1rem; }
@@ -596,6 +597,31 @@
                     <input type="hidden" id="signup-role" value="worker">
                     <label id="signup-name-label" class="text-xs font-bold tracking-wider text-slate-500">PROFILE NAME (SHOWN PUBLICLY)</label>
                     <input id="signup-name" type="text" placeholder="e.g. RescuerRex" class="mt-1 w-full border border-slate-300 rounded-2xl px-4 py-3 text-sm">
+                    <fieldset id="signup-work-history" class="mt-4 space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50/50 p-3">
+                        <legend class="text-sm font-bold text-emerald-800 px-1">Short work history</legend>
+                        <p class="text-xs text-slate-600">Optional · Visible to signed-in users, including businesses. Do not include private contact details.</p>
+                        <div>
+                            <label for="signup-experience" class="block text-xs font-semibold">Work experience</label>
+                            <textarea id="signup-experience" maxlength="400" rows="2" placeholder="Briefly describe your experience, or write No experience yet." class="mt-1 w-full border border-slate-300 rounded-xl p-2 text-sm"></textarea>
+                        </div>
+                        <div>
+                            <label for="signup-learn" class="block text-xs font-semibold">Willing to learn new skills?</label>
+                            <select id="signup-learn" class="mt-1 w-full border border-slate-300 rounded-xl p-2 text-sm"><option value="">Not specified</option><option value="yes">Yes</option><option value="no">No</option></select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold">Language skills</label>
+                            <div id="signup-languages" class="space-y-2 mt-1"></div>
+                            <button type="button" id="signup-add-language" onclick="addWorkLanguage('signup')" class="text-xs font-semibold text-emerald-700 mt-2">Add language</button>
+                        </div>
+                        <div>
+                            <label for="signup-start" class="block text-xs font-semibold">When can you start?</label>
+                            <select id="signup-start" onchange="updateWorkStart('signup')" class="mt-1 w-full border border-slate-300 rounded-xl p-2 text-sm"><option value="">Not specified</option><option value="now">Now</option><option value="one_week">In 1 week</option><option value="date">Choose a date</option></select>
+                            <div id="signup-start-date-wrap" hidden class="mt-2">
+                                <label for="signup-start-date" class="block text-xs font-semibold">Start date</label>
+                                <input id="signup-start-date" type="date" class="mt-1 w-full border border-slate-300 rounded-xl p-2 text-sm">
+                            </div>
+                        </div>
+                    </fieldset>
                 </div>
                 <div>
                     <label class="text-xs font-bold tracking-wider text-slate-500">EMAIL</label>
@@ -649,6 +675,31 @@
                     </div>
                 </div>
                 
+<fieldset id="worker-work-history" class="mt-4 space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50/50 p-3">
+                        <legend class="text-sm font-bold text-emerald-800 px-1">Short work history</legend>
+                        <p class="text-xs text-slate-600">Optional · Visible to signed-in users, including businesses. Do not include private contact details.</p>
+                        <div>
+                            <label for="worker-experience" class="block text-xs font-semibold">Work experience</label>
+                            <textarea id="worker-experience" maxlength="400" rows="2" placeholder="Briefly describe your experience, or write No experience yet." class="mt-1 w-full border border-slate-300 rounded-xl p-2 text-sm"></textarea>
+                        </div>
+                        <div>
+                            <label for="worker-learn" class="block text-xs font-semibold">Willing to learn new skills?</label>
+                            <select id="worker-learn" class="mt-1 w-full border border-slate-300 rounded-xl p-2 text-sm"><option value="">Not specified</option><option value="yes">Yes</option><option value="no">No</option></select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold">Language skills</label>
+                            <div id="worker-languages" class="space-y-2 mt-1"></div>
+                            <button type="button" id="worker-add-language" onclick="addWorkLanguage('worker')" class="text-xs font-semibold text-emerald-700 mt-2">Add language</button>
+                        </div>
+                        <div>
+                            <label for="worker-start" class="block text-xs font-semibold">When can you start?</label>
+                            <select id="worker-start" onchange="updateWorkStart('worker')" class="mt-1 w-full border border-slate-300 rounded-xl p-2 text-sm"><option value="">Not specified</option><option value="now">Now</option><option value="one_week">In 1 week</option><option value="date">Choose a date</option></select>
+                            <div id="worker-start-date-wrap" hidden class="mt-2">
+                                <label for="worker-start-date" class="block text-xs font-semibold">Start date</label>
+                                <input id="worker-start-date" type="date" class="mt-1 w-full border border-slate-300 rounded-xl p-2 text-sm">
+                            </div>
+                        </div>
+                    </fieldset>
                 <div>
                     <label class="text-xs font-bold tracking-wider text-slate-500">RESUME / CERTIFICATIONS</label>
                     <div class="mt-1.5 flex items-center gap-x-3">
@@ -1264,6 +1315,15 @@
             if (version !== availabilityViewVersion) return;
             if (error || saveError) throw new Error('Could not load workers. Please try again.');
             availableRows = (data || []).map(row => ({...row,distance:haversineMiles(lat,lng,row.latitude,row.longitude)})).filter(row=>row.distance<=radius).sort((a,b)=>a.distance-b.distance);
+            const rows = availableRows;
+            const histories = new Map();
+            for (let i=0;i<rows.length;i+=100) {
+                const {data:profiles,error:historyError} = await sb.from('cistyr_profiles').select('id,work_history').in('id',rows.slice(i,i+100).map(row=>row.worker_id));
+                if (version !== availabilityViewVersion) return;
+                if (!historyError) (profiles||[]).forEach(profile=>histories.set(profile.id,profile.work_history));
+            }
+            if (version !== availabilityViewVersion) return;
+            availableRows = rows.map(row=>({...row,work_history:histories.get(row.worker_id)}));
             selectedWorkerIds = new Set((saved||[]).map(row=>row.worker_id));
             renderAvailableResults();
         }
@@ -1281,7 +1341,10 @@
                 const label = document.createElement('label'); label.className = 'flex gap-2 items-center font-semibold text-emerald-800';
                 const check = document.createElement('input'); check.type = 'checkbox'; check.checked = selectedWorkerIds.has(row.worker_id);
                 check.onchange = ()=>toggleAvailableSelection(row.worker_id,check);
-                label.append(check,document.createTextNode('Selected for shortlist')); card.append(name,detail,label); grid.append(card);
+                label.append(check,document.createTextNode('Selected for shortlist')); card.append(name,detail);
+                const history = document.createElement('div'); history.innerHTML = workHistoryHTML(row.work_history);
+                if (history.childElementCount) card.append(history);
+                card.append(label); grid.append(card);
             });
         }
         async function toggleAvailableSelection(workerId, checkbox) {
@@ -1592,6 +1655,31 @@ Questions about shifts, accounts, or partnerships? Send us an email.|Des questio
         });
         // Localized newcomer signup, postal lookup and availability feedback.
         const feedbackLabels = `
+Short work history|Bref parcours professionnel|ਛੋਟਾ ਕੰਮ ਦਾ ਇਤਿਹਾਸ|संक्षिप्त कार्य इतिहास|简短工作经历|Breve historial laboral
+Optional · Visible to signed-in users, including businesses. Do not include private contact details.|Facultatif · Visible aux utilisateurs connectés, y compris les entreprises. N’indiquez pas de coordonnées privées.|ਵਿਕਲਪਿਕ · ਕਾਰੋਬਾਰਾਂ ਸਮੇਤ ਲੌਗ ਇਨ ਕੀਤੇ ਵਰਤੋਂਕਾਰਾਂ ਨੂੰ ਦਿਸੇਗਾ। ਨਿੱਜੀ ਸੰਪਰਕ ਜਾਣਕਾਰੀ ਨਾ ਭਰੋ।|वैकल्पिक · व्यवसायों सहित साइन इन किए हुए उपयोगकर्ताओं को दिखाई देगा। निजी संपर्क जानकारी न दें।|选填 · 登录用户（包括企业）可见。请勿填写私人联系方式。|Opcional · Visible para usuarios con sesión iniciada, incluidas empresas. No incluyas datos de contacto privados.
+Work experience|Expérience professionnelle|ਕੰਮ ਦਾ ਤਜਰਬਾ|कार्य अनुभव|工作经验|Experiencia laboral
+Briefly describe your experience, or write No experience yet.|Décrivez brièvement votre expérience ou écrivez Aucune expérience.|ਆਪਣਾ ਤਜਰਬਾ ਸੰਖੇਪ ਵਿੱਚ ਦੱਸੋ ਜਾਂ ਲਿਖੋ ਹਾਲੇ ਕੋਈ ਤਜਰਬਾ ਨਹੀਂ।|अपना अनुभव संक्षेप में लिखें या लिखें अभी कोई अनुभव नहीं।|简述工作经验，或填写暂无经验。|Describe brevemente tu experiencia o escribe Sin experiencia todavía.
+Willing to learn new skills?|Prêt à apprendre de nouvelles compétences ?|ਨਵੇਂ ਹੁਨਰ ਸਿੱਖਣ ਲਈ ਤਿਆਰ ਹੋ?|नए कौशल सीखने के इच्छुक हैं?|愿意学习新技能吗？|¿Quieres aprender nuevas habilidades?
+Not specified|Non précisé|ਨਹੀਂ ਦੱਸਿਆ|नहीं बताया|未填写|Sin especificar
+Yes|Oui|ਹਾਂ|हाँ|是|Sí
+No|Non|ਨਹੀਂ|नहीं|否|No
+Language skills|Compétences linguistiques|ਭਾਸ਼ਾ ਦੇ ਹੁਨਰ|भाषा कौशल|语言能力|Competencias lingüísticas
+Language (e.g. English)|Langue (p. ex. français)|ਭਾਸ਼ਾ (ਜਿਵੇਂ ਪੰਜਾਬੀ)|भाषा (जैसे हिंदी)|语言（例如中文）|Idioma (p. ej. español)
+Language|Langue|ਭਾਸ਼ਾ|भाषा|语言|Idioma
+Skill level|Niveau|ਹੁਨਰ ਦਾ ਪੱਧਰ|कौशल स्तर|熟练程度|Nivel
+Good|Bon|ਚੰਗਾ|अच्छा|良好|Bueno
+Fair|Moyen|ਠੀਕ|सामान्य|一般|Regular
+Willing to learn|Prêt à apprendre|ਸਿੱਖਣ ਲਈ ਤਿਆਰ|सीखने के इच्छुक|愿意学习|Dispuesto a aprender
+Add language|Ajouter une langue|ਭਾਸ਼ਾ ਜੋੜੋ|भाषा जोड़ें|添加语言|Añadir idioma
+Remove language|Supprimer la langue|ਭਾਸ਼ਾ ਹਟਾਓ|भाषा हटाएँ|移除语言|Quitar idioma
+When can you start?|Quand pouvez-vous commencer ?|ਤੁਸੀਂ ਕਦੋਂ ਸ਼ੁਰੂ ਕਰ ਸਕਦੇ ਹੋ?|आप कब शुरू कर सकते हैं?|何时可以开始工作？|¿Cuándo puedes empezar?
+Now|Maintenant|ਹੁਣ|अभी|现在|Ahora
+In 1 week|Dans 1 semaine|1 ਹਫ਼ਤੇ ਵਿੱਚ|1 हफ्ते में|一周后|En 1 semana
+Choose a date|Choisir une date|ਤਾਰੀਖ ਚੁਣੋ|तारीख चुनें|选择日期|Elegir una fecha
+Start date|Date de début|ਸ਼ੁਰੂਆਤੀ ਤਾਰੀਖ|शुरू करने की तारीख|开始日期|Fecha de inicio
+Enter a language and choose its skill level.|Indiquez une langue et choisissez son niveau.|ਭਾਸ਼ਾ ਭਰੋ ਅਤੇ ਉਸ ਦਾ ਪੱਧਰ ਚੁਣੋ।|भाषा दर्ज करें और उसका स्तर चुनें।|请输入语言并选择熟练程度。|Ingresa un idioma y elige su nivel.
+Enter each language only once.|Indiquez chaque langue une seule fois.|ਹਰ ਭਾਸ਼ਾ ਸਿਰਫ਼ ਇੱਕ ਵਾਰ ਭਰੋ।|हर भाषा केवल एक बार दर्ज करें।|每种语言只填写一次。|Ingresa cada idioma una sola vez.
+Choose a valid start date.|Choisissez une date de début valide.|ਸਹੀ ਸ਼ੁਰੂਆਤੀ ਤਾਰੀਖ ਚੁਣੋ।|मान्य प्रारंभ तारीख चुनें।|请选择有效的开始日期。|Elige una fecha de inicio válida.
 Please wait…|Veuillez patienter…|ਕਿਰਪਾ ਕਰਕੇ ਉਡੀਕ ਕਰੋ…|कृपया प्रतीक्षा करें…|请稍候…|Espera un momento…
 Please enter your name.|Veuillez entrer votre nom.|ਕਿਰਪਾ ਕਰਕੇ ਆਪਣਾ ਨਾਮ ਭਰੋ।|कृपया अपना नाम दर्ज करें।|请输入您的姓名。|Por favor ingresa tu nombre.
 Account created! Check your email to confirm, then sign in.|Compte créé ! Confirmez votre adresse courriel, puis connectez-vous.|ਖਾਤਾ ਬਣ ਗਿਆ! ਆਪਣੀ ਈਮੇਲ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ, ਫਿਰ ਲੌਗ ਇਨ ਕਰੋ।|खाता बन गया! अपने ईमेल की पुष्टि करें, फिर लॉग इन करें।|账户已创建！请查看邮箱完成验证，然后登录。|¡Cuenta creada! Revisa tu correo para confirmar y luego inicia sesión.
@@ -1682,6 +1770,12 @@ Distances are approximate, based on workers’ postal areas. Select workers to s
             if(root.nodeType!==1) return;
             const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
             while(walker.nextNode()) translateText(walker.currentNode);
+            for(const el of root.querySelectorAll('[aria-label]')){
+                const raw=el.getAttribute('aria-label');
+                if(raw!==el.dataset.ariaRendered) el.dataset.ariaOriginal=raw;
+                el.dataset.ariaRendered=t(el.dataset.ariaOriginal);
+                el.setAttribute('aria-label',el.dataset.ariaRendered);
+            }
             for(const el of root.querySelectorAll('[placeholder]')){
                 if(el.placeholder!==el.dataset.rendered) el.dataset.original=el.placeholder;
                 el.placeholder=el.dataset.rendered=t(el.dataset.original);
@@ -1725,7 +1819,10 @@ Distances are approximate, based on workers’ postal areas. Select workers to s
                 const md = currentUser.user_metadata || {};
                 const role = md.cistyr_role || 'worker';
                 const ins = { id: currentUser.id, role };
-                if(role==='business') ins.business_name = md.business_name || ''; else ins.display_name = md.display_name || '';
+                if(role==='business') ins.business_name = md.business_name || ''; else {
+                    ins.display_name = md.display_name || '';
+                    ins.work_history = md.cistyr_work_history || {};
+                }
                 const r = await sb.from('cistyr_profiles').insert(ins).select('*').single();
                 prof = r.data;
             }
@@ -1737,7 +1834,7 @@ Distances are approximate, based on workers’ postal areas. Select workers to s
             if(myRole==='worker'){
                 const { data: resume } = await sb.from('cistyr_resumes').select('file_name, object_path').eq('worker_id', currentUser.id).maybeSingle();
                 resumeRecord = resume || null;
-                workerProfile = { name: prof.display_name||'', phone: ct.phone||'', email: ct.email||'', availability: ct.availability||'', categories: prof.categories||[], resumeFileName: resume?.file_name||'' };
+                workerProfile = { name: prof.display_name||'', phone: ct.phone||'', email: ct.email||'', availability: ct.availability||'', categories: prof.categories||[], resumeFileName: resume?.file_name||'', workHistory: prof.work_history || {} };
                 businessProfile = {};
             } else {
                 businessProfile = { name: prof.business_name||'', phone: ct.phone||'', email: ct.email||'', address: ct.address||'' };
@@ -1774,6 +1871,95 @@ Distances are approximate, based on workers’ postal areas. Select workers to s
         function saveBusinessProfileData(){}
         function saveRatings(){}
 
+        // ===== Worker work history =====
+        const WORK_LEVELS = {good:'Good',fair:'Fair',learning:'Willing to learn'};
+        function workLocalDate(date) {
+            return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+        }
+        function validWorkDate(value) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+            const parsed = new Date(value+'T12:00:00');
+            return !Number.isNaN(parsed.getTime()) && workLocalDate(parsed)===value;
+        }
+        function buildWorkHistory({experience,learn,languages,start,date,previous}, now = new Date()) {
+            const result = {};
+            experience = experience.trim();
+            if (experience) result.experience = experience.slice(0,400);
+            if (learn==='yes' || learn==='no') result.willing_to_learn = learn==='yes';
+            const skills = [];
+            for (const entry of languages) {
+                const name = entry.language.trim();
+                if (!name && !entry.level) continue;
+                if (!name || !Object.hasOwn(WORK_LEVELS,entry.level)) throw new Error('Enter a language and choose its skill level.');
+                if (skills.some(s=>s.language.toLowerCase()===name.toLowerCase())) throw new Error('Enter each language only once.');
+                skills.push({language:name.slice(0,60),level:entry.level});
+            }
+            if (skills.length) result.languages = skills.slice(0,5);
+            if (['now','one_week','date'].includes(start)) {
+                const today = workLocalDate(now);
+                if (start==='date') {
+                    if (!validWorkDate(date) || (date<today && date!==previous?.start_date)) throw new Error('Choose a valid start date.');
+                } else if (start===previous?.start_preference && validWorkDate(previous.start_date)) {
+                    date = previous.start_date;
+                } else {
+                    const target = new Date(now);
+                    if (start==='one_week') target.setDate(target.getDate()+7);
+                    date = workLocalDate(target);
+                }
+                result.start_preference = start;
+                result.start_date = date;
+            }
+            return result;
+        }
+        function addWorkLanguage(prefix, skill = {}) {
+            const list = document.getElementById(prefix+'-languages');
+            if (list.children.length>=5) return;
+            const row = document.createElement('div');
+            row.className = 'grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-1';
+            row.innerHTML = '<input type="text" maxlength="60" placeholder="Language (e.g. English)" aria-label="Language" class="min-w-0 w-full rounded-xl border border-slate-300 p-2 text-sm"><select aria-label="Skill level" class="min-w-0 w-full rounded-xl border border-slate-300 p-2 text-sm"><option value="">Skill level</option><option value="good">Good</option><option value="fair">Fair</option><option value="learning">Willing to learn</option></select><button type="button" aria-label="Remove language" class="px-2 text-slate-600">×</button>';
+            row.querySelector('input').value = skill.language || '';
+            row.querySelector('select').value = skill.level || '';
+            row.querySelector('button').onclick = () => { row.remove(); document.getElementById(prefix+'-add-language').disabled=false; };
+            list.append(row);
+            document.getElementById(prefix+'-add-language').disabled = list.children.length>=5;
+            translateTree(row);
+        }
+        function updateWorkStart(prefix) {
+            const start = document.getElementById(prefix+'-start').value;
+            document.getElementById(prefix+'-start-date-wrap').hidden = start!=='date';
+        }
+        function fillWorkHistory(prefix, history = {}) {
+            history = history || {};
+            document.getElementById(prefix+'-experience').value = history.experience || '';
+            document.getElementById(prefix+'-learn').value = typeof history.willing_to_learn==='boolean' ? (history.willing_to_learn?'yes':'no') : '';
+            document.getElementById(prefix+'-languages').replaceChildren();
+            document.getElementById(prefix+'-add-language').disabled=false;
+            const languages = Array.isArray(history.languages) ? history.languages.slice(0,5) : [];
+            (languages.length ? languages : [{}]).forEach(skill=>addWorkLanguage(prefix,skill));
+            document.getElementById(prefix+'-start').value = history.start_preference || '';
+            document.getElementById(prefix+'-start-date').value = history.start_date || '';
+            updateWorkStart(prefix);
+        }
+        function readWorkHistory(prefix, previous = {}) {
+            const languages = Array.from(document.getElementById(prefix+'-languages').children, row=>({language:row.querySelector('input').value,level:row.querySelector('select').value}));
+            return buildWorkHistory({
+                experience:document.getElementById(prefix+'-experience').value,
+                learn:document.getElementById(prefix+'-learn').value,
+                languages,start:document.getElementById(prefix+'-start').value,
+                date:document.getElementById(prefix+'-start-date').value,previous
+            });
+        }
+        function workHistoryHTML(history) {
+            if (!history || !Object.keys(history).length) return '';
+            const lines = [];
+            const value = x=>'<span translate="no">'+escapeHTML(String(x))+'</span>';
+            if (history.experience) lines.push('<span>Work experience</span>: '+ value(history.experience));
+            if (typeof history.willing_to_learn==='boolean') lines.push('<span>Willing to learn new skills?</span> <span>'+(history.willing_to_learn?'Yes':'No')+'</span>');
+            if (Array.isArray(history.languages) && history.languages.length) lines.push('<span>Language skills</span>: '+history.languages.map(s=>value(s.language)+' — <span>'+escapeHTML(WORK_LEVELS[s.level]||'')+'</span>').join(', '));
+            if (validWorkDate(history.start_date)) lines.push('<span>Start date</span>: '+value(history.start_date));
+            return lines.length ? '<div class="text-xs text-slate-700 mt-2 space-y-1 break-words">'+lines.map(line=>'<div>'+line+'</div>').join('')+'</div>' : '';
+        }
+
         // ===== Auth UI =====
         function showAuthModal(){
             document.getElementById('auth-modal').style.display='flex';
@@ -1792,6 +1978,9 @@ Distances are approximate, based on workers’ postal areas. Select workers to s
             const role = document.getElementById('signup-role').value;
             const lbl = document.getElementById('signup-name-label');
             const inp = document.getElementById('signup-name');
+            const work = document.getElementById('signup-work-history');
+            work.hidden = role!=='worker';
+            if (role==='worker' && !document.getElementById('signup-languages').children.length) addWorkLanguage('signup');
             if(role==='business'){ lbl.innerText='BUSINESS NAME'; inp.placeholder='Enter business name'; }
             else { lbl.innerText='PROFILE NAME (SHOWN PUBLICLY)'; inp.placeholder='e.g. RescuerRex'; }
         }
@@ -1839,6 +2028,10 @@ Distances are approximate, based on workers’ postal areas. Select workers to s
                     const name = document.getElementById('signup-name').value.trim();
                     if(!name){ showToast('Please enter your name.','error'); return; }
                     const meta = role==='business' ? { cistyr_role:'business', business_name:name } : { cistyr_role:'worker', display_name:name };
+                    if (role==='worker') {
+                        try { meta.cistyr_work_history = readWorkHistory('signup'); }
+                        catch (error) { showToast(error.message,'error'); return; }
+                    }
                     const { data, error } = await sb.auth.signUp({ email, password, options:{ data: meta } });
                     if(error){ showToast(authErrorMessage(error, authMode),'error'); return; }
                     if(!data.session){ showToast('Account created! Check your email to confirm, then sign in.','success'); setAuthMode('signin'); return; }
@@ -2006,6 +2199,7 @@ Distances are approximate, based on workers’ postal areas. Select workers to s
                         <span class="font-semibold">Availability:</span> ${workerProfile.availability}
                     </div>` : ''}
                     
+                    ${workHistoryHTML(workerProfile.workHistory)}
                     ${statsHTML}
                 </div>
             `;
@@ -2233,7 +2427,7 @@ Distances are approximate, based on workers’ postal areas. Select workers to s
             applications = a.data || []; selections = s.data || [];
             if (myRole === 'business' && applications.length) {
                 const workers = [...new Set(applications.map(x => x.worker_id))];
-                const { data } = await sb.from('cistyr_profiles').select('id,display_name,categories').in('id', workers);
+                const { data } = await sb.from('cistyr_profiles').select('id,display_name,categories,work_history').in('id', workers);
                 (data || []).forEach(p => { applicantProfiles[p.id] = p; });
             }
         }
@@ -2329,7 +2523,7 @@ Distances are approximate, based on workers’ postal areas. Select workers to s
                         const selectionButton = pending && pending.worker_id !== a.worker_id
                             ? '<span class="text-xs text-slate-400">Another checkout is in progress</span>'
                             : `<button type="button" onclick="chooseWorker('${post.id}','${a.worker_id}')" class="text-xs text-white bg-red-600 px-3 py-2 rounded-xl">${pending ? 'Resume checkout · ' + post.fee : 'Choose for ' + post.fee}</button>`;
-                        return `<div class="mt-2 flex flex-wrap items-center justify-between gap-2 border-t pt-2"><span>${name}${skills ? ` · ${skills}` : ''}</span>${selectionButton}</div>`;
+                        return `<div class="mt-2 flex flex-wrap items-center justify-between gap-2 border-t pt-2"><div><span>${name}${skills ? ` · ${skills}` : ''}</span>${workHistoryHTML(profile.work_history)}</div>${selectionButton}</div>`;
                     }).join('') : '<p class="text-xs text-slate-500 mt-1">Waiting for workers to apply.</p>'}
                     ${pending ? `<button type="button" onclick="releaseSelection('${post.id}')" class="mt-2 text-xs underline">Change my choice</button>` : ''}
                 </div>` : '';
@@ -2692,6 +2886,8 @@ Distances are approximate, based on workers’ postal areas. Select workers to s
             document.getElementById('worker-phone').value = workerProfile.phone || '';
             document.getElementById('worker-email').value = workerProfile.email || '';
             document.getElementById('worker-availability').value = workerProfile.availability || '';
+            fillWorkHistory('worker', workerProfile.workHistory);
+            translateTree(modal);
             
             // Categories checkboxes
             const catContainer = document.getElementById('worker-categories');
@@ -2734,6 +2930,10 @@ Distances are approximate, based on workers’ postal areas. Select workers to s
         }
         
         async function saveWorkerProfile() {
+            if (!currentUser || myRole!=='worker') return;
+            let workHistory;
+            try { workHistory = readWorkHistory('worker',workerProfile.workHistory); }
+            catch (error) { showToast(error.message,'error'); return; }
             workerProfile.name = document.getElementById('worker-name').value.trim();
             workerProfile.phone = document.getElementById('worker-phone').value.trim();
             workerProfile.email = document.getElementById('worker-email').value.trim();
@@ -2742,13 +2942,14 @@ Distances are approximate, based on workers’ postal areas. Select workers to s
             workerProfile.categories = Array.from(checkedBoxes).map(cb => cb.value);
             if (!workerProfile.name) { alert(t("Please enter at least your name.")); return; }
             const { error } = await sb.from('cistyr_profiles').update({
-                display_name: workerProfile.name, categories: workerProfile.categories
+                display_name: workerProfile.name, categories: workerProfile.categories, work_history:workHistory
             }).eq('id', currentUser.id);
             const { error: cerr } = await sb.from('cistyr_contacts').upsert({
                 id: currentUser.id, phone: workerProfile.phone, email: workerProfile.email,
                 availability: workerProfile.availability
             });
             if(error || cerr){ showToast('Could not save profile: '+((error||cerr).message),'error'); return; }
+            workerProfile.workHistory = workHistory;
             hideWorkerProfileModal();
             renderWorkerProfileSummary();
             showToast("Profile saved! You're ready to rescue shifts.", "success");
